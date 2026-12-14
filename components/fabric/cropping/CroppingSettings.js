@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import {
+  exportCropFrameAsJpg,
   exportCropFrameAsPng,
   getCropFrames,
   isCropFrame,
@@ -73,11 +74,6 @@ const CroppingSettings = ({ canvas, refreshKey }) => {
     }
   }
 
-  const exportFrameAsPNG = () => {
-    if (!selectedFrame) return
-    exportCropFrameAsPng(canvas, selectedFrame, selectedFrame.name || 'crop')
-  }
-
   return (
     <div className="flex flex-col gap-2">
       <select
@@ -97,16 +93,34 @@ const CroppingSettings = ({ canvas, refreshKey }) => {
           </option>
         ))}
       </select>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="w-full"
-        disabled={!selectedFrame}
-        onClick={exportFrameAsPNG}
-      >
-        Export crop PNG
-      </Button>
+      <div className="grid grid-cols-2 gap-1">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="w-full"
+          disabled={!selectedFrame}
+          onClick={() => {
+            if (!selectedFrame) return
+            exportCropFrameAsPng(canvas, selectedFrame, selectedFrame.name || 'crop')
+          }}
+        >
+          Crop PNG
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="w-full"
+          disabled={!selectedFrame}
+          onClick={() => {
+            if (!selectedFrame) return
+            exportCropFrameAsJpg(canvas, selectedFrame, selectedFrame.name || 'crop')
+          }}
+        >
+          Crop JPG
+        </Button>
+      </div>
     </div>
   )
 }

@@ -1,195 +1,34 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import {
-  ArrowRight,
-  Crop,
-  Download,
-  EyeOff,
-  Layers,
-  Map,
-  Moon,
-  MousePointer2,
-  PenTool,
-  Pencil,
-  Shapes,
-  Upload,
-  Workflow,
-  ZoomIn,
-} from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { ThemeToggle } from "@/components/theme-toggle"
+import { LandingNav } from "@/components/landing/LandingNav"
+import { Hero } from "@/components/landing/Hero"
+import { ModeSection } from "@/components/landing/ModeSection"
+import { LandingFooter } from "@/components/landing/LandingFooter"
+import { BgShapes } from "@/components/landing/BgShapes"
+import { MODE_SECTIONS } from "@/components/landing/features"
+import { SITE } from "@/components/landing/links"
 import styles from "./home.module.css"
 
 export const metadata: Metadata = {
-  title: "DiagramWiz",
-  description:
-    "Diagramwiz is a tool for creating and editing diagrams.",
+  title: `${SITE.name} — Design, draw, and diagram`,
+  description: `${SITE.catchphrase} ${SITE.lede}`,
 }
-
-const FEATURES = [
-  {
-    icon: EyeOff,
-    title: "No login required",
-    description:
-      "Open the playground and start drawing. No accounts, no auth wall, no cloud sync.",
-  },
-  {
-    icon: Workflow,
-    title: "Flowchart toolkit",
-    description:
-      "Process, decision, terminator, I/O, document, database, connectors, YES/NO, and more.",
-  },
-  {
-    icon: Shapes,
-    title: "Basic shapes & text",
-    description:
-      "Rectangles, circles, triangles, lines, and text boxes for quick sketches.",
-  },
-  {
-    icon: Upload,
-    title: "Import JSON & images",
-    description:
-      "Bring back a saved canvas from JSON, or drop in PNG / JPG assets.",
-  },
-  {
-    icon: Download,
-    title: "Export JSON & PNG",
-    description:
-      "Save the full canvas as JSON, export the worked area, or export a selection as PNG.",
-  },
-  {
-    icon: MousePointer2,
-    title: "Smart connectors",
-    description:
-      "Draw connector lines that snap to shape edge midpoints as you drag endpoints.",
-  },
-  {
-    icon: Layers,
-    title: "Layers panel",
-    description:
-      "Reorder, rename, and manage every object on the canvas from a dedicated layer list.",
-  },
-  {
-    icon: Crop,
-    title: "Crop frames & export",
-    description:
-      "Define crop frames on the canvas and export framed regions when you need them.",
-  },
-  {
-    icon: Map,
-    title: "Minimap navigation",
-    description:
-      "Keep orientation on large boards with a live minimap of the workspace.",
-  },
-  {
-    icon: ZoomIn,
-    title: "Pan & zoom viewport",
-    description:
-      "Scroll to zoom, pan the stage, zoom to fit, and reset the viewport from settings.",
-  },
-  {
-    icon: Pencil,
-    title: "Freehand drawing",
-    description:
-      "Switch into pencil mode for freehand strokes with adjustable brush width.",
-  },
-  {
-    icon: PenTool,
-    title: "Polygon pen",
-    description:
-      "Click to place points and build custom polygons with a Figma-like pen tool.",
-  },
-  {
-    icon: Moon,
-    title: "Light & dark theme",
-    description:
-      "Toggle themes anytime — canvas stroke colors follow the active theme.",
-  },
-]
 
 export default function Page() {
   return (
-    <div className={styles.page}>
-      <div className={styles.atmosphere} aria-hidden="true" />
-
-      <header className={styles.topBar}>
-        <span className={styles.brandMark}>DiagramWiz</span>
-        <div className={styles.topActions}>
-          <ThemeToggle />
-          <Button render={<Link href="/playground" />} size="sm">
-            Open playground
-            <ArrowRight data-icon="inline-end" />
-          </Button>
-        </div>
-      </header>
-
-      <main>
-        <section className={styles.hero}>
-          <h1 className={styles.brand}>DiagramWiz</h1>
-          <p className={styles.lede}>
-            A local-first canvas for shapes, flowcharts, and exports — no
-            signup. This page is a temporary stand-in while the real marketing
-            site is built.
-          </p>
-          <div className={styles.ctaRow}>
-            <Button render={<Link href="/playground" />} size="lg">
-              Launch playground
-              <ArrowRight data-icon="inline-end" />
-            </Button>
-            <Button
-              render={<a href="#features" />}
-              variant="outline"
-              size="lg"
-            >
-              See what&apos;s included
-            </Button>
-          </div>
-          <p className={styles.heroNote}>
-            Jump straight into the editor — nothing to configure first.
-          </p>
-        </section>
-
-        <section id="features" className={styles.features}>
-          <div className={styles.featuresIntro}>
-            <h2 className={styles.featuresTitle}>What you can do today</h2>
-            <p className={styles.featuresLede}>
-              Everything below is live in the playground. This homepage only
-              lists it.
-            </p>
-          </div>
-
-          <ul className={styles.featureList}>
-            {FEATURES.map(({ icon: Icon, title, description }) => (
-              <li key={title} className={styles.featureItem}>
-                <Icon className={styles.featureIcon} aria-hidden="true" />
-                <div>
-                  <h3 className={styles.featureName}>{title}</h3>
-                  <p className={styles.featureDesc}>{description}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+    <div id="top" className={styles.page} data-mode="design">
+      <div className={styles.atmosphere} aria-hidden="true">
+        <div className={styles.bgHues} />
+        <BgShapes />
+        <div className={styles.bgVignette} />
+      </div>
+      <main className={styles.main}>
+        <Hero />
+        {MODE_SECTIONS.map((section) => (
+          <ModeSection key={section.id} section={section} />
+        ))}
       </main>
-
-      <footer className={styles.footer}>
-        <p>
-          Placeholder page · built by {" "}
-          <a
-            href="https://ahmedarfan.com"
-            target="_blank"
-            rel="noreferrer"
-            className={styles.footerLink}
-          >
-            Ahmed Arfan
-          </a>
-        </p>
-        <Button render={<Link href="/playground" />} variant="ghost" size="sm">
-          Go to playground
-          <ArrowRight data-icon="inline-end" />
-        </Button>
-      </footer>
+      <LandingFooter />
+      <LandingNav />
     </div>
   )
 }

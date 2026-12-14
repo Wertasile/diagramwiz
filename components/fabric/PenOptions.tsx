@@ -1,6 +1,7 @@
 'use client'
 
 import { Label } from '@/components/ui/label'
+import { ColorSwatch } from '@/components/colorPicker'
 import { Switch } from '@/components/ui/switch'
 
 type PenOptionsProps = {
@@ -30,8 +31,8 @@ export default function PenOptions({
     <div
       role="group"
       aria-label="Pen options"
-      className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 border-[3px] border-black px-3 py-2 text-sm shadow-md"
-      style={{background: `color-mix(in oklch, var(--muted) 35%, transparent)`}}
+      className="fiGlass fixed left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 px-3 py-2 text-sm"
+      style={{ bottom: 'var(--fi-secondary-toolbar-offset)' }}
     >
       <div className="flex items-center gap-2">
         <Label htmlFor="pen-stroke-width">Stroke</Label>
@@ -48,14 +49,8 @@ export default function PenOptions({
       </div>
 
       <div className="flex items-center gap-2">
-        <Label htmlFor="pen-stroke-color">Color</Label>
-        <input
-          id="pen-stroke-color"
-          type="color"
-          value={strokeColor}
-          onChange={(e) => onStrokeColorChange(e.target.value)}
-          className="h-7 w-8 cursor-pointer rounded border bg-transparent p-0"
-        />
+        <Label>Color</Label>
+        <ColorSwatch value={strokeColor} onChange={onStrokeColorChange} />
       </div>
 
       <div className="flex items-center gap-2">
@@ -66,14 +61,7 @@ export default function PenOptions({
           checked={useFill}
           onCheckedChange={onUseFillChange}
         />
-        <input
-          id="pen-fill-color"
-          type="color"
-          value={fillColor}
-          disabled={!useFill}
-          onChange={(e) => onFillColorChange(e.target.value)}
-          className="h-7 w-8 cursor-pointer rounded border bg-transparent p-0 disabled:cursor-not-allowed disabled:opacity-40"
-        />
+        <ColorSwatch value={fillColor} disabled={!useFill} onChange={onFillColorChange} />
       </div>
     </div>
   )

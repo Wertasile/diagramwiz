@@ -1,263 +1,209 @@
-import React from 'react'
+'use client'
+
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { paletteSections } from '@/components/fabric-helper/diagramwiz/registry'
+import { getComponentDescription } from '@/components/fabric-helper/diagramwiz/descriptions'
+import { FAMILY_LABELS } from '@/components/fabric-helper/diagramwiz/types'
+import {
+  SAMPLE_FAMILY_TO_ID,
+  listActiveSamples,
+} from '@/components/fabric-helper/diagramwiz/load-sample'
+import {
+  DEFAULT_ICON,
+  GEOMETRY_ICONS,
+  resolveDiagramIcon,
+} from '@/components/fabric-helper/diagramwiz/icons'
+import FabricPreviewIcon from './FabricPreviewIcon'
 import styles from './shapes.module.css'
+import { HomeIcon, LogOutIcon, SettingsIcon, SaveIcon, PrinterIcon, PanelsTopLeftIcon } from 'lucide-react'
+import {
+  DIAGRAM_CATEGORY,
+  DIAGRAM_CATEGORY_LABELS,
+  DIAGRAM_SYMBOLS,
+  toSymbolKey,
+} from '../fabric-helper/diagram-node-library'
 
-const strokeProps = {
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinejoin: 'round',
-}
 
-function ShapeIcon({ children, viewBox = '0 0 40 32' }) {
-  return (
-    <svg viewBox={viewBox} aria-hidden="true">
-      {children}
-    </svg>
-  )
-}
+const MENUS = [
+  {id: 'home', name: 'Home', icon: <div><HomeIcon strokeWidth={1.5} /></div>},
+  {id: 'uml', name: 'UML', icon: <div>UML</div>},
+  {id: 'c4', name: 'C4', icon: <div>C4</div>},
+  {id: 'erd', name: 'ERD', icon: <div>ERD</div>},
+  {id: 'math', name: 'Math', icon: <div>Math</div>},
+  {id: 'ux', name: 'UX', icon: <div>UX</div>},
+  {id: 'tree', name: 'Tree', icon: <div>Tree</div>},
+]
+
+const BOTTOM_MENUS = [
+  {id: 'save', name: 'Save', icon: <div><SaveIcon strokeWidth={1.5} /></div>},
+  {id: 'print', name: 'Print', icon: <div><PrinterIcon strokeWidth={1.5} /></div>},
+  {id: 'settings', name: 'Settings', icon: <div><SettingsIcon strokeWidth={1.5} /></div>},
+]
+
 
 const SHAPE_ITEMS = [
-  {
-    id: 'rectangle',
-    name: 'Rectangle',
-    icon: (
-      <ShapeIcon>
-        <rect x="6" y="6" width="28" height="20" rx="1" {...strokeProps} />
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'circle',
-    name: 'Circle',
-    icon: (
-      <ShapeIcon>
-        <circle cx="20" cy="16" r="11" {...strokeProps} />
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'triangle',
-    name: 'Triangle',
-    icon: (
-      <ShapeIcon>
-        <polygon points="20,4 34,28 6,28" {...strokeProps} />
-      </ShapeIcon>
-    ),
-  },
+  { id: 'rectangle', name: 'Rectangle', icon: GEOMETRY_ICONS.rect, searchText: 'rectangle shape' },
+  { id: 'circle', name: 'Circle', icon: GEOMETRY_ICONS.circle, searchText: 'circle shape' },
+  { id: 'triangle', name: 'Triangle', icon: GEOMETRY_ICONS.triangle, searchText: 'triangle shape' },
   {
     id: 'line',
     name: 'Line',
-    icon: (
-      <ShapeIcon>
-        <line x1="6" y1="26" x2="34" y2="6" {...strokeProps} strokeLinecap="round" />
-      </ShapeIcon>
-    ),
+    icon: GEOMETRY_ICONS.line,
+    searchText: 'line shape',
   },
   {
     id: 'textbox',
     name: 'Text',
-    icon: (
-      <ShapeIcon>
-        <path d="M10 8h20M20 8v16M14 24h12" {...strokeProps} strokeLinecap="round" />
-      </ShapeIcon>
-    ),
+    icon: GEOMETRY_ICONS.text,
+    searchText: 'text textbox',
   },
-//   {
-//     id: 'comment',
-//     name: 'Comment',
-//     icon: (
-//       <ShapeIcon>
-//         <rect x="5" y="5" width="30" height="18" rx="3" {...strokeProps} />
-//         <path d="M14 23v5l5-5" {...strokeProps} strokeLinecap="round" />
-//         <line x1="11" y1="11" x2="29" y2="11" {...strokeProps} strokeLinecap="round" />
-//         <line x1="11" y1="16" x2="24" y2="16" {...strokeProps} strokeLinecap="round" />
-//       </ShapeIcon>
-//     ),
-//   },
-//   {
-//     id: 'stickyNote',
-//     name: 'Sticky',
-//     icon: (
-//       <ShapeIcon>
-//         <path d="M8 4h20v18l-6 6H8z" {...strokeProps} />
-//         <path d="M22 28v-6h6" {...strokeProps} strokeLinecap="round" />
-//         <line x1="12" y1="12" x2="24" y2="12" {...strokeProps} strokeLinecap="round" />
-//         <line x1="12" y1="17" x2="20" y2="17" {...strokeProps} strokeLinecap="round" />
-//       </ShapeIcon>
-//     ),
-//   },
 ]
 
-const FLOWCHART_ITEMS = [
-  {
-    id: 'process',
-    name: 'Process',
-    icon: (
-      <ShapeIcon>
-        <rect x="4" y="8" width="32" height="16" {...strokeProps} />
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'decision',
-    name: 'Decision',
-    icon: (
-      <ShapeIcon>
-        <polygon points="20,3 36,16 20,29 4,16" {...strokeProps} />
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'terminator',
-    name: 'Terminator',
-    icon: (
-      <ShapeIcon>
-        <rect x="4" y="9" width="32" height="14" rx="7" {...strokeProps} />
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'inputOutput',
-    name: 'Input / Output',
-    icon: (
-      <ShapeIcon>
-        <polygon points="10,8 36,8 30,24 4,24" {...strokeProps} />
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'document',
-    name: 'Document',
-    icon: (
-      <ShapeIcon>
-        <path
-          d="M6 4h28v18q-7 6-14 2t-14 2z"
-          {...strokeProps}
+const DIAGRAM_SECTIONS = paletteSections().map((section) => ({
+  id: section.id,
+  title: section.title,
+  items: section.items.map((def) => ({
+    id: def.id,
+    name: def.label,
+    icon: resolveDiagramIcon(def),
+    description: def.description || getComponentDescription(def.id, def.label),
+    searchText: `${def.label} ${def.id} ${section.title}`.toLowerCase(),
+    kind: def.kind,
+  })),
+}))
+
+const DEFAULT_OPEN = new Set([
+  'shapes',
+  'flowchart',
+  'class',
+  'sequence',
+  'state',
+  'useCase',
+  'mindmap',
+  'architecture',
+  'block',
+  'c4',
+  'entityRelationship',
+  'venn',
+  'xy',
+  'userJourney',
+  'treeView',
+  'treemap',
+])
+
+// function to filter the shapes and diagrams
+function matchesQuery(item, query) {
+  if (!query) return true
+  const hay = item.searchText || `${item.name} ${item.id}`.toLowerCase()
+  return hay.includes(query)
+}
+
+// ------------------- THIS IS THE HOVER MENU ------------------- //
+function HoverPreview({ item, pinned, panelRef }) {
+  if (!item) return null
+  return (
+    <div
+      ref={panelRef}
+      className={`fiGlass ${styles.hoverPreview}`}
+      data-pinned={pinned ? 'true' : 'false'}
+      role="tooltip"
+    >
+      <div className={styles.hoverPreviewArt}>
+        <FabricPreviewIcon
+          id={item.id}
+          fallbackDef={item.fallbackDef}
+          size={128}
+          alt={item.name}
         />
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'database',
-    name: 'Database',
-    icon: (
-      <ShapeIcon>
-        <ellipse cx="20" cy="8" rx="12" ry="4" {...strokeProps} />
-        <path d="M8 8v14c0 2.2 5.4 4 12 4s12-1.8 12-4V8" {...strokeProps} />
-        <path d="M8 15c0 2.2 5.4 4 12 4s12-1.8 12-4" {...strokeProps} />
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'manualInput',
-    name: 'Manual Input',
-    icon: (
-      <ShapeIcon>
-        <polygon points="10,6 36,6 36,26 4,26" {...strokeProps} />
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'preparation',
-    name: 'Preparation',
-    icon: (
-      <ShapeIcon>
-        <polygon points="10,6 30,6 36,16 30,26 10,26 4,16" {...strokeProps} />
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'connector',
-    name: 'Connector',
-    icon: (
-      <ShapeIcon>
-        <circle cx="20" cy="16" r="10" {...strokeProps} />
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'delay',
-    name: 'Delay',
-    icon: (
-      <ShapeIcon>
-        <path d="M6 6h14a10 10 0 0 1 0 20H6z" {...strokeProps} />
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'logicalOR',
-    name: 'OR',
-    icon: (
-      <ShapeIcon>
-        <circle cx="20" cy="16" r="11" {...strokeProps} />
-        <line x1="20" y1="9" x2="20" y2="23" {...strokeProps} strokeLinecap="round" />
-        <line x1="13" y1="16" x2="27" y2="16" {...strokeProps} strokeLinecap="round" />
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'logicalAND',
-    name: 'AND',
-    icon: (
-      <ShapeIcon>
-        <circle cx="20" cy="16" r="11" {...strokeProps} />
-        <text
-          x="20"
-          y="20"
-          textAnchor="middle"
-          fontSize="12"
-          fontFamily="Arial, sans-serif"
-          fontWeight="700"
-          fill="currentColor"
-        >
-          &amp;
-        </text>
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'yes',
-    name: 'YES',
-    icon: (
-      <ShapeIcon>
-        <rect x="5" y="8" width="30" height="16" rx="2" {...strokeProps} />
-        <text
-          x="20"
-          y="19.5"
-          textAnchor="middle"
-          fontSize="9"
-          fontFamily="Arial, sans-serif"
-          fontWeight="700"
-          fill="currentColor"
-        >
-          YES
-        </text>
-      </ShapeIcon>
-    ),
-  },
-  {
-    id: 'no',
-    name: 'NO',
-    icon: (
-      <ShapeIcon>
-        <rect x="5" y="8" width="30" height="16" rx="2" {...strokeProps} />
-        <text
-          x="20"
-          y="19.5"
-          textAnchor="middle"
-          fontSize="9"
-          fontFamily="Arial, sans-serif"
-          fontWeight="700"
-          fill="currentColor"
-        >
-          NO
-        </text>
-      </ShapeIcon>
-    ),
-  },
-]
+      </div>
+      <div className={styles.hoverPreviewBody}>
+        <div className={styles.hoverPreviewName}>{item.name}</div>
+        <p className={styles.hoverPreviewDesc}>{item.description || item.name}</p>
+        {pinned ? (
+          <p className={styles.hoverPreviewHint}>Pinned — release Option to unpin</p>
+        ) : (
+          <p className={styles.hoverPreviewHint}>Hold Option to pin</p>
+        )}
+      </div>
+    </div>
+  )
+}
 
-function ShapeSidebar({ onAddShape }) {
+
+
+function ShapeSidebar({ onAddShape, onLoadTemplate }) {
+  const [query, setQuery] = useState('')
+  const [selectedMenu, setSelectedMenu] = useState("home")
+  const [selectedBottomMenu, setSelectedBottomMenu] = useState(null)
+  const [openSections, setOpenSections] = useState(() => new Set(DEFAULT_OPEN))
+  const [hoverItem, setHoverItem] = useState(null)
+  const [pinned, setPinned] = useState(false)
+  const [templatesOpen, setTemplatesOpen] = useState(false)
+  const altHeld = useRef(false)
+  const panelRef = useRef(null)
+
+  const normalisedQuery = query.trim().toLowerCase()
+  const searching = normalisedQuery.length > 0
+
+  const filteredShapes = useMemo(
+    () => SHAPE_ITEMS.filter((item) => matchesQuery(item, normalisedQuery)),
+    [normalisedQuery]
+  )
+
+  const filteredDiagrams = useMemo(
+    () =>
+      DIAGRAM_SECTIONS.map((section) => ({
+        ...section,
+        items: section.items.filter((item) => matchesQuery(item, normalisedQuery)),
+      })).filter((section) => section.items.length > 0),
+    [normalisedQuery]
+  )
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Alt') {
+        altHeld.current = true
+        if (hoverItem) setPinned(true)
+      }
+    }
+    const onKeyUp = (e) => {
+      if (e.key === 'Alt') {
+        altHeld.current = false
+        setPinned(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', onKeyUp)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keyup', onKeyUp)
+    }
+  }, [hoverItem])
+
+  const isOpen = (sectionId) => searching || openSections.has(sectionId)
+
+  const toggleSection = (sectionId) => {
+    if (searching) return
+    setOpenSections((prev) => {
+      const next = new Set(prev)
+      if (next.has(sectionId)) next.delete(sectionId)
+      else next.add(sectionId)
+      return next
+    })
+  }
+
+  const showHover = (item) => {
+    if (pinned && altHeld.current) return
+    setHoverItem(item)
+    if (altHeld.current) setPinned(true)
+  }
+
+  const hideHover = () => {
+    if (pinned && altHeld.current) return
+    setHoverItem(null)
+  }
+  
+  // FUNCTION TO RENDER THE ITEMS IN THE SECTIONS
   const renderItems = (items) =>
     items.map((item) => (
       <button
@@ -265,28 +211,114 @@ function ShapeSidebar({ onAddShape }) {
         type="button"
         className={styles.shapesItem}
         onClick={() => onAddShape?.(item.id)}
-        title={`Add ${item.name}`}
+        onMouseEnter={() => showHover(item)}
+        onMouseLeave={hideHover}
+        onFocus={() => showHover(item)}
+        onBlur={hideHover}
+        title={item.kind === 'K' ? `Next connector: ${item.name}` : `Add ${item.name}`}
       >
-        <div className={styles.shapesItemIcon}>{item.icon}</div>
+        <div className={styles.shapesItemIcon}>
+          <FabricPreviewIcon
+            id={item.id}
+            fallbackDef={item.fallbackDef}
+            size={64}
+            alt={item.name}
+          />
+        </div>
         <span className={styles.shapesItemName}>{item.name}</span>
       </button>
     ))
 
+  // Renders each diagram pack under a menu category (e.g. UML → Class, Sequence, …)
+  const renderSection = (diagramType) => {
+    const packs = DIAGRAM_CATEGORY[diagramType] ?? []
+
+    return packs.map((diagramId) => {
+      const symbols = DIAGRAM_SYMBOLS[diagramId]
+      if (!symbols) return null
+
+      const title = DIAGRAM_CATEGORY_LABELS[diagramId] ?? diagramId
+      const items = Object.entries(symbols)
+        .map(([symbolId, def]) => ({
+          id: toSymbolKey(diagramId, symbolId),
+          name: def.label || symbolId,
+          fallbackDef: def,
+          description: def.label || symbolId,
+          searchText: `${def.label || ''} ${symbolId} ${title}`.toLowerCase(),
+        }))
+        .filter((item) => matchesQuery(item, normalisedQuery))
+
+      if (searching && items.length === 0) return null
+
+      return (
+        <section key={diagramId} className={`${styles.shapesSection} border-b pb-4`} style={{ borderColor: 'var(--fi-hairline)' }}>
+          <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            {title}
+          </h3>
+          <div className={styles.shapesGrid}>{renderItems(items)}</div>
+        </section>
+      )
+    })
+  }
+
+
   return (
     <aside className={styles.shapesContainer}>
-      <h2 className={styles.shapesTitle}>Insert</h2>
+      {/* LEFT SIDE OF THE SHAPES SIDEBAR*/}
+      <div className={styles.shapesNav}>
+        <div className="flex flex-col">
+          {MENUS.map((menu) => (
+            <button 
+              key={menu.id} 
+              type="button" 
+              className={`flex items-center justify-center cursor-pointer hover:bg-foreground px-4 py-4 transition-all duration-300 ${selectedMenu === menu.id ? 'bg-foreground text-background' : 'text-muted-foreground'}`} 
+              onClick={() => setSelectedMenu(menu.id)}
+            >
+              {menu.icon}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-col">
+          <button
+            type="button"
+            className={`flex items-center justify-center cursor-pointer hover:bg-foreground px-4 py-4 transition-all duration-300 ${selectedBottomMenu === 'templates' ? 'bg-foreground text-background' : 'text-muted-foreground'}`}
+            onClick={() => setTemplatesOpen(true)}
+          >
+            <div>
+              <PanelsTopLeftIcon strokeWidth={1.5} />
+            </div>
+          </button>
+          {BOTTOM_MENUS.map((menu) => (
+            <button 
+              key={menu.id} 
+              type="button" 
+              className={`flex items-center justify-center cursor-pointer hover:bg-foreground px-4 py-4 transition-all duration-300 ${selectedBottomMenu === menu.id ? 'bg-foreground text-background' : 'text-muted-foreground'}`} 
+              onClick={() => setSelectedBottomMenu(menu.id)}
+            >
+              {menu.icon}
+            </button>
+          ))}
+        </div>
+      </div>
 
-      <section className={styles.shapesSection}>
-        <h3 className={styles.shapesSectionTitle}>Shapes</h3>
-        <div className={styles.shapesGrid}>{renderItems(SHAPE_ITEMS)}</div>
-      </section>
+      {/* RIGHT SIDE OF THE SHAPES SIDEBAR*/}
+      <div className={styles.shapesPanel}>
+        <div className={styles.shapesScroll}>
+          {selectedMenu === 'home' && renderSection('general')}
+          {selectedMenu === 'uml' && renderSection('uml')}
+          {selectedMenu === 'c4' && renderSection('c4')}
+          {selectedMenu === 'erd' && renderSection('erd')}
+          {selectedMenu === 'math' && renderSection('math')}
+          {selectedMenu === 'ux' && renderSection('ux')}
+          {selectedMenu === 'tree' && renderSection('tree')}
+        </div>
 
-      <section className={styles.shapesSection}>
-        <h3 className={styles.shapesSectionTitle}>Flowchart</h3>
-        <div className={styles.shapesGrid}>{renderItems(FLOWCHART_ITEMS)}</div>
-      </section>
+        <HoverPreview item={hoverItem} pinned={pinned} panelRef={panelRef} />
+
+      </div>
     </aside>
   )
 }
 
 export default ShapeSidebar
+export { DEFAULT_ICON, GEOMETRY_ICONS }

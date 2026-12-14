@@ -1,10 +1,8 @@
-import { Canvas, FabricObject } from 'fabric'
+import { Canvas, FabricObject, type Gradient } from 'fabric'
+import type { ShapeGradient } from './sidebar/shape-gradient'
 import React, { useState, useEffect } from 'react'
-import './RightSidebar.css'
 import CroppingSettings from './cropping/CroppingSettings'
 import Cropping from './cropping/Cropping'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { setErasable } from '@/components/fabric-helper/erase-utils'
 import {
@@ -12,30 +10,85 @@ import {
   getFlowchartShape,
   isFlowchartNode,
 } from '@/components/fabric-helper/flowchart-node'
+import { lockThemeColors } from '@/components/fabric-helper/theme-nodes'
+import ColorField from './sidebar/ColorField'
+import EffectsPanel, {
+  applyEffectsToTarget,
+  readEffectsState,
+  type EffectsState,
+} from './sidebar/EffectsPanel'
+import { CodeIcon, DeviceMobileIcon, SelectionIcon, WindIcon } from '@phosphor-icons/react'
+import BoundValueField from '@/components/playground/variables/BoundValueField'
+import {
+  getBoundVariableId,
+  setPropertyBinding,
+} from '@/components/playground/variables/bindings'
+import type { DesignVariable } from '@/components/playground/variables/types'
+import type { DesignComponent } from '@/components/playground/components/types'
+import ComponentSection, { ComponentMark } from '@/components/playground/modes/design/ComponentSection'
+import { FiField } from '@/components/ui/fi-field'
 
 type SidebarProps = {
   canvas: Canvas
   refreshKey: number
   handleFramesUpdated: () => void
+  variables?: DesignVariable[]
+  components?: DesignComponent[]
+  onComponentsChange?: (next: DesignComponent[]) => void
 }
 
 /** Appearance props live on the shape child for flowchart groups. */
 const resolveStyleTarget = (object: FabricObject) =>
   isFlowchartNode(object) ? (getFlowchartShape(object) ?? object) : object
 
-const Sidebar = ({ canvas, refreshKey, handleFramesUpdated }: SidebarProps) => {
+const defaultEffects = (): EffectsState => ({
+  shadowEnabled: false,
+  shadowColor: '#000000',
+  shadowBlur: 12,
+  shadowOffsetX: 0,
+  shadowOffsetY: 8,
+  innerShadow: false,
+  blur: 0,
+  cornerRadius: 0,
+  angle: 0,
+  supportsRadius: false,
+})
+
+const Sidebar = ({
+  canvas,
+  refreshKey,
+  handleFramesUpdated,
+  variables = [],
+  components = [],
+  onComponentsChange = () => {},
+}: SidebarProps) => {
   const [selectedObject, setSelectedObject] = useState<FabricObject | null>(null)
 
   const [left, setLeft] = useState(0)
   const [top, setTop] = useState(0)
   const [width, setWidth] = useState(0)
   const [height, setHeight] = useState(0)
-  const [color, setColor] = useState('#000000')
+  const [fillValue, setFillValue] = useState<unknown>('#000000')
   const [borderColor, setBorderColor] = useState('#000000')
   const [borderWidth, setBorderWidth] = useState(0)
+  const [mode, setMode] = useState<'selection' | 'prototype' | 'motion' | 'code'>('selection')
   const [opacity, setOpacity] = useState(1)
   const [visible, setVisible] = useState(true)
   const [erasable, setErasableState] = useState(false)
+  const [effects, setEffects] = useState<EffectsState>(defaultEffects)
+  const [bindTick, setBindTick] = useState(0)
+
+  const bind = (propKey: string, variableId: string | null) => {
+    if (!selectedObject) return
+    setPropertyBinding(selectedObject, propKey, variableId)
+    setBindTick((n) => n + 1)
+  }
+
+  const boundId = (propKey: string) => {
+    void bindTick
+    if (!selectedObject) return undefined
+    return getBoundVariableId(selectedObject, propKey)
+  }
 
   useEffect(() => {
     const handleObjectSelection = (object: FabricObject | undefined) => {
@@ -59,12 +112,18 @@ const Sidebar = ({ canvas, refreshKey, handleFramesUpdated }: SidebarProps) => {
       setTop(Math.round(object.top ?? 0))
       setWidth(scaledWidth)
       setHeight(scaledHeight)
-      setColor(typeof styleTarget.fill === 'string' ? styleTarget.fill : '#000000')
+      setFillValue(styleTarget.fill ?? '#000000')
       setBorderColor(typeof styleTarget.stroke === 'string' ? styleTarget.stroke : '#000000')
       setBorderWidth(styleTarget.strokeWidth ?? 0)
       setOpacity(styleTarget.opacity ?? 1)
       setVisible(styleTarget.visible ?? true)
       setErasableState(Boolean(styleTarget.erasable))
+      setEffects(readEffectsState(styleTarget))
+      setEffects((prev) => ({
+        ...prev,
+        ...readEffectsState(styleTarget),
+        angle: Math.round(object.angle ?? 0),
+      }))
     }
 
     const clearSettings = () => {
@@ -72,12 +131,13 @@ const Sidebar = ({ canvas, refreshKey, handleFramesUpdated }: SidebarProps) => {
       setTop(0)
       setWidth(0)
       setHeight(0)
-      setColor('#000000')
+      setFillValue('#000000')
       setBorderColor('#000000')
       setBorderWidth(0)
       setOpacity(1)
       setVisible(true)
       setErasableState(false)
+      setEffects(defaultEffects())
     }
 
     const onSelectionCreated = (e: { selected?: FabricObject[] }) => {
@@ -117,7 +177,6 @@ const Sidebar = ({ canvas, refreshKey, handleFramesUpdated }: SidebarProps) => {
     }
   }, [canvas])
 
-  /** Position / group-level changes stay on the active object. */
   const applyObjectChange = (updates: Record<string, unknown>) => {
     if (!selectedObject) return
     selectedObject.set(updates)
@@ -125,12 +184,16 @@ const Sidebar = ({ canvas, refreshKey, handleFramesUpdated }: SidebarProps) => {
     canvas.requestRenderAll()
   }
 
-  /** Fill / stroke / etc. go to the shape child when a flowchart is selected. */
-  const applyStyleChange = (updates: Record<string, unknown>) => {
+  const applyStyleChange = (updates: Record<string, unknown>, lockTheme = false) => {
     if (!selectedObject) return
     const target = resolveStyleTarget(selectedObject)
+    const fill = updates.fill as { bindObject?: (object: FabricObject) => void } | undefined
+    if (fill && typeof fill === 'object' && typeof fill.bindObject === 'function') {
+      fill.bindObject(target)
+    }
     target.set(updates)
     target.setCoords()
+    if (lockTheme) lockThemeColors(target)
     if (isFlowchartNode(selectedObject)) {
       selectedObject.setCoords()
       selectedObject.dirty = true
@@ -192,14 +255,19 @@ const Sidebar = ({ canvas, refreshKey, handleFramesUpdated }: SidebarProps) => {
     applyObjectChange({ height: value, scaleY: 1 })
   }
 
-  const handleColorChange = (value: string) => {
-    setColor(value)
-    applyStyleChange({ fill: value })
+  const handleFillSolid = (value: string) => {
+    setFillValue(value)
+    applyStyleChange({ fill: value }, true)
+  }
+
+  const handleFillGradient = (gradient: InstanceType<typeof Gradient> | ShapeGradient) => {
+    setFillValue(gradient)
+    applyStyleChange({ fill: gradient }, true)
   }
 
   const handleBorderColorChange = (value: string) => {
     setBorderColor(value)
-    applyStyleChange({ stroke: value })
+    applyStyleChange({ stroke: value }, true)
   }
 
   const handleBorderWidthChange = (value: number) => {
@@ -208,13 +276,33 @@ const Sidebar = ({ canvas, refreshKey, handleFramesUpdated }: SidebarProps) => {
   }
 
   const handleOpacityChange = (value: number) => {
-    setOpacity(value)
-    applyStyleChange({ opacity: value })
+    // UI uses 0–100; Fabric stores 0–1
+    const pct = Math.min(100, Math.max(0, value))
+    const next = pct / 100
+    setOpacity(next)
+    applyStyleChange({ opacity: next })
   }
 
   const handleVisibleChange = (value: boolean) => {
     setVisible(value)
     applyStyleChange({ visible: value })
+  }
+
+  const handleEffectsChange = (patch: Partial<EffectsState>) => {
+    if (!selectedObject) return
+    const next = { ...effects, ...patch }
+    setEffects(next)
+    const target = resolveStyleTarget(selectedObject)
+    applyEffectsToTarget(target, next)
+    if (typeof patch.angle === 'number') {
+      selectedObject.set({ angle: patch.angle })
+      selectedObject.setCoords()
+    }
+    if (isFlowchartNode(selectedObject)) {
+      selectedObject.setCoords()
+      selectedObject.dirty = true
+    }
+    canvas.requestRenderAll()
   }
 
   const handleErasableChange = (value: boolean) => {
@@ -230,112 +318,141 @@ const Sidebar = ({ canvas, refreshKey, handleFramesUpdated }: SidebarProps) => {
   const disabled = !selectedObject
 
   return (
-    <>
-    <div className="sidebarContainer">
-      <div className="sidebarSection">
-        <h3>Position</h3>
-        <div className='flex flex-row gap-4'>
-          <div className="sidebarRow">
-            <Label htmlFor="object-x">X</Label>
-            <Input
-              id="object-x"
-              type="number"
-              disabled={disabled}
+    <div className="fiRoot">
+      
+      <div className="fiHeader">
+        <div className="fiTabContainer w-full">
+          <div className={`fiTabItem w-full ${mode === 'selection' ? 'fiTabItemActive' : ''}`} onClick={() => setMode('selection')}><SelectionIcon /> Selection</div>
+          <div className={`fiTabItem w-full ${mode === 'prototype' ? 'fiTabItemActive' : ''}`} onClick={() => setMode('prototype')}><DeviceMobileIcon /> Prototype</div>
+          <div className={`fiTabItem w-full ${mode === 'motion' ? 'fiTabItemActive' : ''}`} onClick={() => setMode('motion')}><WindIcon /> Motion</div>
+          <div className={`fiTabItem w-full ${mode === 'code' ? 'fiTabItemActive' : ''}`} onClick={() => setMode('code')}><CodeIcon /> Code</div>
+
+        </div>
+      </div>
+
+      {mode === 'selection' && (
+      <div>  
+      <div className="flex items-center justify-between p-2">
+        <h2>Object</h2>
+      </div>
+      {selectedObject && (
+        <>
+          <div className="fiHeader">
+            <span className="fiTitle">{(selectedObject as { name?: string }).name || 'Object'}</span>
+            <ComponentMark
+              canvas={canvas}
+              object={selectedObject}
+              components={components}
+              onComponentsChange={onComponentsChange}
+              onChanged={handleFramesUpdated}
+            />
+          </div>
+          <ComponentSection
+            canvas={canvas}
+            object={selectedObject}
+            components={components}
+            onComponentsChange={onComponentsChange}
+            onChanged={handleFramesUpdated}
+          />
+        </>
+      )}
+
+      <div className="fiSection">
+        <p className="fiLabel">Position</p>
+        <div className="fiRow">
+          <FiField fieldLabel="X">
+            <BoundValueField
               value={left}
-              onChange={(e) => handleLeftChange(Number(e.target.value))}
-            />
-          </div>
-          <div className="sidebarRow">
-            <Label htmlFor="object-y">Y</Label>
-            <Input
-              id="object-y"
-              type="number"
               disabled={disabled}
+              variables={variables}
+              boundVariableId={boundId('left')}
+              onBind={(id) => bind('left', id)}
+              onApply={handleLeftChange}
+            />
+          </FiField>
+          <FiField fieldLabel="Y">
+            <BoundValueField
               value={top}
-              onChange={(e) => handleTopChange(Number(e.target.value))}
+              disabled={disabled}
+              variables={variables}
+              boundVariableId={boundId('top')}
+              onBind={(id) => bind('top', id)}
+              onApply={handleTopChange}
             />
-          </div>
+          </FiField>
         </div>
       </div>
 
-      <div className="sidebarSection">
-        <h3>Size</h3>
-        <div className='flex flex-row gap-4'>
-          <div className="sidebarRow">
-            <Label htmlFor="object-width">W</Label>
-            <Input
-              id="object-width"
-              type="number"
-              min={1}
-              disabled={disabled}
+      <div className="fiSection">
+        <p className="fiLabel">Size</p>
+        <div className="fiRow">
+          <FiField fieldLabel="W">
+            <BoundValueField
               value={width}
-              onChange={(e) => handleWidthChange(Number(e.target.value))}
-            />
-          </div>
-          <div className="sidebarRow">
-            <Label htmlFor="object-height">H</Label>
-            <Input
-              id="object-height"
-              type="number"
               min={1}
               disabled={disabled}
-              value={height}
-              onChange={(e) => handleHeightChange(Number(e.target.value))}
+              variables={variables}
+              boundVariableId={boundId('width')}
+              onBind={(id) => bind('width', id)}
+              onApply={handleWidthChange}
             />
-          </div>
+          </FiField>
+          <FiField fieldLabel="H">
+            <BoundValueField
+              value={height}
+              min={1}
+              disabled={disabled}
+              variables={variables}
+              boundVariableId={boundId('height')}
+              onBind={(id) => bind('height', id)}
+              onApply={handleHeightChange}
+            />
+          </FiField>
         </div>
       </div>
 
-      <div className="sidebarSection">
-        <h3>Appearance</h3>
-        <div className="sidebarRow">
-          <Label htmlFor="object-fill">Fill</Label>
-          <input
-            id="object-fill"
-            className="color-picker"
-            type="color"
-            disabled={disabled}
-            value={color}
-            onChange={(e) => handleColorChange(e.target.value)}
-          />
+      <div className="fiSection">
+        <p className="fiLabel">Appearance</p>
+        <ColorField
+          label="Fill"
+          value={fillValue}
+          disabled={disabled}
+          allowGradient
+          onSolidChange={handleFillSolid}
+          onGradientChange={handleFillGradient}
+        />
+        <ColorField
+          label="Stroke"
+          value={borderColor}
+          disabled={disabled}
+          onSolidChange={handleBorderColorChange}
+        />
+        <div className="fiRow">
+          <FiField fieldLabel="W">
+            <BoundValueField
+              value={borderWidth}
+              min={0}
+              disabled={disabled}
+              variables={variables}
+              boundVariableId={boundId('strokeWidth')}
+              onBind={(id) => bind('strokeWidth', id)}
+              onApply={handleBorderWidthChange}
+            />
+          </FiField>
+          <FiField fieldLabel="%">
+            <BoundValueField
+              value={Math.round(opacity * 100)}
+              min={0}
+              max={100}
+              disabled={disabled}
+              variables={variables}
+              boundVariableId={boundId('opacity')}
+              onBind={(id) => bind('opacity', id)}
+              onApply={handleOpacityChange}
+            />
+          </FiField>
         </div>
-        <div className="sidebarRow">
-          <Label htmlFor="object-stroke">Stroke</Label>
-          <input
-            id="object-stroke"
-            className="color-picker"
-            type="color"
-            disabled={disabled}
-            value={borderColor}
-            onChange={(e) => handleBorderColorChange(e.target.value)}
-          />
-        </div>
-        <div className="sidebarRow">
-          <Label htmlFor="object-stroke-width">Stroke W</Label>
-          <Input
-            id="object-stroke-width"
-            type="number"
-            min={0}
-            disabled={disabled}
-            value={borderWidth}
-            onChange={(e) => handleBorderWidthChange(Number(e.target.value))}
-          />
-        </div>
-        <div className="sidebarRow">
-          <Label htmlFor="object-opacity">Opacity</Label>
-          <Input
-            id="object-opacity"
-            type="number"
-            min={0}
-            max={1}
-            step={0.1}
-            disabled={disabled}
-            value={opacity}
-            onChange={(e) => handleOpacityChange(Number(e.target.value))}
-          />
-        </div>
-        <div className="sidebarRow">
-          <Label htmlFor="object-visible">Visible</Label>
+        <label className="fiCheck">
           <Switch
             id="object-visible"
             size="sm"
@@ -343,13 +460,25 @@ const Sidebar = ({ canvas, refreshKey, handleFramesUpdated }: SidebarProps) => {
             checked={visible}
             onCheckedChange={handleVisibleChange}
           />
-        </div>
+          Visible
+        </label>
       </div>
 
-      <div className="sidebarSection">
-        <h3>Erasing</h3>
-        <div className="sidebarRow">
-          <Label htmlFor="object-erasable">Erasable</Label>
+      <div className="fiSection">
+        <p className="fiLabel">Effects</p>
+        <EffectsPanel
+          disabled={disabled}
+          state={effects}
+          target={selectedObject}
+          variables={variables}
+          onBind={bind}
+          onChange={handleEffectsChange}
+        />
+      </div>
+
+      <div className="fiSection">
+        <p className="fiLabel">Erasing</p>
+        <label className="fiCheck">
           <Switch
             id="object-erasable"
             size="sm"
@@ -357,23 +486,33 @@ const Sidebar = ({ canvas, refreshKey, handleFramesUpdated }: SidebarProps) => {
             checked={erasable}
             onCheckedChange={handleErasableChange}
           />
-        </div>
+          Erasable
+        </label>
       </div>
 
-      <div className="sidebarSection">
-        <h3>Crop & export</h3>
-        <div className="cropRow">
-          {canvas && <Cropping canvas={canvas} onFramesUpdated={handleFramesUpdated} />}
-          {canvas && <CroppingSettings canvas={canvas} refreshKey={refreshKey} />}
+      <div className="fiSection">
+        <p className="fiLabel">Crop & export</p>
+        {canvas && <Cropping canvas={canvas} onFramesUpdated={handleFramesUpdated} />}
+        {canvas && <CroppingSettings canvas={canvas} refreshKey={refreshKey} />}
+      </div>
+      </div>
+    )}
+    {mode === 'prototype' && (
+      <div>
+        <div className="flex items-center justify-between p-2">
+          <h2>Prototype</h2>
         </div>
       </div>
+    )}
+    
+    {mode === 'code' && (
+      <div>
+        <div className="flex items-center justify-between p-2">
+          <h2>Code</h2>
+        </div>
+      </div>
+    )}
     </div>
-
-    <script>
-
-    </script>
-
-    </>
   )
 }
 

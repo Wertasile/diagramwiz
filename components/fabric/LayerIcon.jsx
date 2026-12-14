@@ -221,6 +221,8 @@ const TYPE_ALIASES = {
   IText: 'textbox',
   text: 'textbox',
   Text: 'textbox',
+  note: 'stickyNote',
+  Note: 'stickyNote',
   path: 'path',
   Path: 'path',
   image: 'image',
@@ -266,7 +268,18 @@ export function resolveLayerSymbol(layer) {
     return fromType
   }
 
+  // DiagramWiz / extended flowchart kinds without a dedicated icon still resolve by shapeKind.
+  if (typeof layer.shapeKind === 'string' && layer.shapeKind) {
+    return layer.shapeKind
+  }
+
   return 'unknown'
+}
+
+function prettifyKind(kind) {
+  return String(kind)
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/^./, (c) => c.toUpperCase())
 }
 
 export function getLayerBaseName(layer) {
@@ -296,15 +309,32 @@ export function getLayerBaseName(layer) {
     logicalAND: 'AND',
     yes: 'YES',
     no: 'NO',
+    subroutine: 'Subroutine',
+    storedData: 'Stored Data',
+    multiDocument: 'Documents',
+    manualFile: 'Manual File',
+    offPageConnector: 'Off-page',
+    merge: 'Merge',
+    extract: 'Extract',
+    internalStorage: 'Internal Storage',
+    display: 'Display',
+    annotation: 'Annotation',
+    cloud: 'Cloud',
+    junction: 'Junction',
     crop: 'Crop',
     group: 'Group',
+    frame: 'Frame',
     unknown: layer.type || 'Object',
   }
-  return titles[kind] || layer.type || 'Object'
+  return titles[kind] || (kind !== 'unknown' ? prettifyKind(kind) : layer.type || 'Object')
 }
 
 /** Display label only — never use this as object.id. */
 export function getLayerDisplayName(layer) {
+  // Prefer explicit object name (e.g. "Frame 2")
+  if (typeof layer.name === 'string' && layer.name.trim()) {
+    return layer.name.trim()
+  }
   const base = getLayerBaseName(layer)
   const n = layer.displayNumber
   return typeof n === 'number' && n > 0 ? `${base} ${n}` : base

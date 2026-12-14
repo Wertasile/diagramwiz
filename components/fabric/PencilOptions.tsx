@@ -1,6 +1,7 @@
 'use client'
 
 import { Label } from '@/components/ui/label'
+import { ColorSwatch } from '@/components/colorPicker'
 
 type PencilOptionsProps = {
   width: number
@@ -20,8 +21,8 @@ export default function PencilOptions({
     <div
       role="group"
       aria-label="Pencil options"
-      className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 border-[3px] border-black px-3 py-2 text-sm shadow-md"
-      style={{background: `color-mix(in oklch, var(--muted) 35%, transparent)`}}
+      className="fiGlass fixed left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 px-3 py-2 text-sm"
+      style={{ bottom: 'var(--fi-secondary-toolbar-offset)' }}
     >
       <div className="flex items-center gap-2">
         <Label htmlFor="pencil-size">Size</Label>
@@ -39,13 +40,7 @@ export default function PencilOptions({
 
       <div className="flex items-center gap-2">
         <Label htmlFor="pencil-color">Color</Label>
-        <input
-          id="pencil-color"
-          type="color"
-          value={color}
-          onChange={(e) => onColorChange(e.target.value)}
-          className="h-7 w-8 cursor-pointer rounded border bg-transparent p-0"
-        />
+        <ColorSwatch value={color} onChange={onColorChange} />
       </div>
     </div>
   )

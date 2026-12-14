@@ -21,7 +21,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", publicSans.variable)}
+      className={cn("scroll-smooth antialiased", fontMono.variable, "font-sans", publicSans.variable)}
     >
       <body>
         <ThemeProvider>{children}</ThemeProvider>

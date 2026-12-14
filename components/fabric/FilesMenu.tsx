@@ -33,6 +33,12 @@ type FilesMenuProps = {
   canvas: Canvas
   onCanvasChanged?: () => void
   onConnectorEndpointDrag?: (line: Polyline, pointIndex: number) => void
+  /** When set, Export JSON writes this document instead of a single-page canvas. */
+  getExportDocument?: () => unknown
+  /** When set, Import JSON is handled by the parent (multi-page aware). */
+  onImportJsonText?: (text: string) => Promise<void>
+  /** When set, Clear is handled by the parent (page + history aware). */
+  onClearPage?: () => void
 }
 
 function MenuSectionLabel({ children }: { children: React.ReactNode }) {
@@ -58,6 +64,9 @@ export default function FilesMenu({
   canvas,
   onCanvasChanged,
   onConnectorEndpointDrag,
+  getExportDocument,
+  onImportJsonText,
+  onClearPage,
 }: FilesMenuProps) {
   const [hasSelection, setHasSelection] = useState(false)
   const [hasContent, setHasContent] = useState(false)
@@ -101,9 +110,13 @@ export default function FilesMenu({
     const file = await pickFile('.json,application/json')
     if (!file) return
     try {
-      await importCanvasFromJsonFile(canvas, file, {
-        onEndpointDrag: onConnectorEndpointDrag,
-      })
+      if (onImportJsonText) {
+        await onImportJsonText(await file.text())
+      } else {
+        await importCanvasFromJsonFile(canvas, file, {
+          onEndpointDrag: onConnectorEndpointDrag,
+        })
+      }
       onCanvasChanged?.()
     } catch (error) {
       console.error(error)
@@ -124,6 +137,19 @@ export default function FilesMenu({
   }
 
   const handleExportJson = () => {
+    if (getExportDocument) {
+      const payload = getExportDocument()
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: 'application/json',
+      })
+      const url = URL.createObjectURL(blob)
+      const anchor = window.document.createElement('a')
+      anchor.href = url
+      anchor.download = 'canvas.json'
+      anchor.click()
+      URL.revokeObjectURL(url)
+      return
+    }
     exportCanvasAsJson(canvas, 'canvas')
   }
 
@@ -143,9 +169,13 @@ export default function FilesMenu({
   }
 
   const handleClear = () => {
-    if (!hasContent) return
-    if (!window.confirm('Clear the canvas? This cannot be undone.')) return
-    clearCanvasContent(canvas)
+    if (!hasContent && !onClearPage) return
+    if (!window.confirm('Clear the current page?')) return
+    if (onClearPage) {
+      onClearPage()
+    } else {
+      clearCanvasContent(canvas)
+    }
     onCanvasChanged?.()
   }
 

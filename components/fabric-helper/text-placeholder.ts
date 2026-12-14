@@ -1,10 +1,13 @@
 import { Textbox } from 'fabric'
+import { getPlaygroundSettings } from './playground-settings'
 
 export type PlaceholderTextbox = Textbox & {
   placeholderText?: string
   isPlaceholder?: boolean
   placeholderFill?: string
   contentFill?: string
+  /** True once the user has committed non-empty text at least once. */
+  __hadUserContent?: boolean
 }
 
 /**
@@ -18,12 +21,39 @@ export function bindPlaceholderHandlers(textbox: Textbox) {
 
   textbox.off('editing:entered')
   textbox.off('editing:exited')
+  textbox.off('changed')
 
   textbox.on('editing:entered', () => {
     clearPlaceholderOnEdit(target)
   })
 
+  textbox.on('changed', () => {
+    if ((textbox.text ?? '').trim().length > 0) {
+      target.__hadUserContent = true
+    }
+  })
+
   textbox.on('editing:exited', () => {
+    const kind = (textbox as Textbox & { shapeKind?: string }).shapeKind
+    const text = (textbox.text ?? '').trim()
+    if (text.length > 0) {
+      target.__hadUserContent = true
+      restorePlaceholderIfEmpty(target)
+      return
+    }
+    // Keep brand-new empty textboxes in the Layers panel (restore placeholder).
+    // Only honor "delete empty" after the user has typed real content before.
+    if (
+      kind === 'textbox' &&
+      target.__hadUserContent &&
+      getPlaygroundSettings().designDeleteEmptyTextboxes
+    ) {
+      const canvas = textbox.canvas
+      canvas?.discardActiveObject()
+      canvas?.remove(textbox)
+      canvas?.requestRenderAll()
+      return
+    }
     restorePlaceholderIfEmpty(target)
   })
 }

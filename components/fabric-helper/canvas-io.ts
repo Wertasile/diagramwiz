@@ -3,22 +3,61 @@ import {
   FabricImage,
   FabricObject,
   Group,
+  Path,
   Polyline,
   Textbox,
   type TMat2D,
 } from 'fabric'
+import { applyVectorObjectChrome } from './vector/vector-chrome'
+import { isVectorObject } from './vector/vector-network'
 import { isEphemeralId, isExportExcluded } from './export-utils'
 import {
   attachFlowchartScaleBehavior,
   isFlowchartNode,
+  layoutFlowchartLabels,
 } from './flowchart-node'
+import {
+  attachUmlClassBehavior,
+  createUmlClassNode,
+  isLegacyUmlClassGroup,
+  isUmlClassNode,
+  lockUmlClassChildren,
+  reflowUmlClassNode,
+  type UmlClassNode,
+} from './diagramwiz/families/uml/structural/class/uml-class-node'
+import { freezeSubtreeOffsets } from './nesting'
+import { applyPartialLayout } from '@/components/playground/modes/design/design-layout'
 import { enableLineVertexEditing, type ConnectorLine } from './add-shapes'
+import { ensureLineHeadRendering } from './line-heads'
 import { bindPlaceholderHandlers } from './text-placeholder'
+import './text-sizing'
+import './note-object'
 import { ElbowConnector } from './connectors/elbow-connector'
 import { addObjectToCanvas, centerObjectInViewport, ensureObjectId } from './object-utils'
+import {
+  attachERDTableBehavior,
+  createErdTableNode,
+  isERDTable,
+  isLegacyErdTableGroup,
+  lockErdTableChildren,
+  reflowErdTableNode,
+  type ErdTableNode,
+  type ERDTableRow,
+} from './diagramwiz/erd-table'
+import { attachActorBehavior, reflowActorNode } from './diagramwiz/node-factory'
+import { sanitizeVariables } from '@/components/playground/variables/store'
+import { bindShapeFill } from '@/components/fabric/sidebar/shape-gradient'
+import type { DesignVariable } from '@/components/playground/variables/types'
+import { sanitizeComponents } from '@/components/playground/components/store'
+import type { DesignComponent } from '@/components/playground/components/types'
+import {
+  sanitizePrototypeFlows,
+  type PrototypeFlow,
+} from '@/components/playground/prototype/types'
 
 /** Custom fields we stamp on objects — must round-trip through JSON. */
 export const CANVAS_CUSTOM_PROPERTIES = [
+  'vectorNetwork',
   'id',
   'objectId',
   'shapeKind',
@@ -34,12 +73,128 @@ export const CANVAS_CUSTOM_PROPERTIES = [
   'waypoints',
   'curveBend',
   'endpointConnections',
+  'labelObjectId',
+  'startLabelObjectId',
+  'endLabelObjectId',
+  'isConnectorLabel',
+  'connectorLabelSlot',
+  'connectorId',
   'flowchartNode',
   'isOpenPolygon',
   'placeholderText',
   'isPlaceholder',
   'placeholderFill',
   'contentFill',
+  'erdTable',
+  'erdTableVariant',
+  'erdTableHeightLimit',
+  'erdTableTypeWidth',
+  'erdTableKeyWidth',
+  'erdTableHeaderHeight',
+  'erdTablePaddingY',
+  'erdRows',
+  'erdTableRole',
+  'erdCellKind',
+  'erdRowIndex',
+  'erdTablePart',
+  'erdLocalX',
+  'erdLocalY',
+  'structuredColumnId',
+  'structuredRowIndex',
+  'structuredHeaderText',
+  'structuredAddRow',
+  'structuredAddRowBar',
+  'structuredControlGlyph',
+  'compositionRole',
+  'compoundNode',
+  'actorNode',
+  'actorBodyWidth',
+  'actorBodyHeight',
+  'actorLaidOut',
+  'actorPart',
+  'themeLocked',
+  'themeSynced',
+  'themePair',
+  'themeRole',
+  'themeFamily',
+  'themeSlot',
+  'labelLayout',
+  'labelPlacement',
+  'showPlaceholder',
+  'allowText',
+  'labelFontSize',
+  'labelPosition',
+  'labelSlots',
+  'stackAnchor',
+  'heightMode',
+  'labelMinHeight',
+  'userHeight',
+  'labelGap',
+  'labelGaps',
+  'shapeBody',
+  'chromeFixed',
+  'chromeTrackWidth',
+  'chromeStretch',
+  'chromePin',
+  'labelPadding',
+  'labelInsetTop',
+  'labelInsetBottom',
+  'c4UiChrome',
+  'c4Chrome',
+  'umlClassNode',
+  'umlClassSlot',
+  'umlClassCompartments',
+  'umlClassStereotype',
+  'umlClassName',
+  'umlClassAbstract',
+  'umlClassAttributes',
+  'umlClassOperations',
+  'umlClassHeightLimit',
+  'umlClassRole',
+  'umlRowIndex',
+  'umlClassChrome',
+  'umlChrome',
+  'umlOpDividerY',
+  'umlClassPart',
+  'umlControlKind',
+  'diagramContainer',
+  'containerKind',
+  'containerLabelAnchor',
+  'containerTitleFontSize',
+  'fragmentOperator',
+  'fragmentVariant',
+  'swimlaneLaneCount',
+  'swimlaneRows',
+  'swimlaneCols',
+  'containerRole',
+  'containerPart',
+  'laneIndex',
+  'compositionRole',
+  'lineStartHead',
+  'lineEndHead',
+  'innerShadow',
+  'parentId',
+  'nestOffset',
+  'isContainer',
+  'userGroup',
+  'layout',
+  'clipContent',
+  'propertyBindings',
+  'componentInstance',
+  'componentNodeId',
+  'noteDate',
+  'strokeStyle',
+  'sloppiness',
+  'link',
+  'textSizing',
+  'verticalAlign',
+  'axisSize',
+  'gridCol',
+  'gridRow',
+  'devicePresetId',
+  'deviceApparatus',
+  'prototypeInteractions',
+  'prototypeOverflow',
 ] as const
 
 let customPropsRegistered = false
@@ -52,17 +207,55 @@ export function registerCanvasCustomProperties() {
   customPropsRegistered = true
 }
 
-export type PlaygroundDocument = {
+export type PlaygroundDocumentV1 = {
   version: 1
   app: 'fabric-playground'
   exportedAt: string
   canvas: Record<string, unknown>
 }
 
-function isPlaygroundDocument(value: unknown): value is PlaygroundDocument {
+export type PlaygroundDocumentPage = {
+  id: string
+  name: string
+  canvas: Record<string, unknown>
+}
+
+export type PlaygroundDocumentV2 = {
+  version: 2
+  app: 'fabric-playground'
+  exportedAt: string
+  activePageId: string
+  pages: PlaygroundDocumentPage[]
+  /** Document-level design variables (shared across pages). */
+  variables?: DesignVariable[]
+  /** Document-level components (shared across pages). */
+  components?: DesignComponent[]
+  /** Prototype flow starting points (shared across pages). */
+  prototypeFlows?: PrototypeFlow[]
+}
+
+/** @deprecated Prefer V2 multi-page — still accepted on import. */
+export type PlaygroundDocument = PlaygroundDocumentV1 | PlaygroundDocumentV2
+
+function isPlaygroundDocumentV1(value: unknown): value is PlaygroundDocumentV1 {
   if (!value || typeof value !== 'object') return false
   const doc = value as Record<string, unknown>
   return doc.version === 1 && typeof doc.canvas === 'object' && doc.canvas !== null
+}
+
+function isPlaygroundDocumentV2(value: unknown): value is PlaygroundDocumentV2 {
+  if (!value || typeof value !== 'object') return false
+  const doc = value as Record<string, unknown>
+  return (
+    doc.version === 2 &&
+    typeof doc.activePageId === 'string' &&
+    Array.isArray(doc.pages) &&
+    doc.pages.length > 0
+  )
+}
+
+function isPlaygroundDocument(value: unknown): value is PlaygroundDocument {
+  return isPlaygroundDocumentV1(value) || isPlaygroundDocumentV2(value)
 }
 
 function sanitizeFilename(name: string) {
@@ -98,6 +291,7 @@ export type RehydrateOptions = {
 /** Restore behaviors that don't survive Fabric JSON (controls, listeners). */
 export function rehydrateCanvasObjects(canvas: Canvas, options: RehydrateOptions = {}) {
   registerCanvasCustomProperties()
+  walkObjects(canvas.getObjects(), bindShapeFill)
 
   const topLevel = canvas.getObjects()
 
@@ -105,6 +299,81 @@ export function rehydrateCanvasObjects(canvas: Canvas, options: RehydrateOptions
 
   for (const object of topLevel) {
     ensureObjectId(object)
+
+    if (isERDTable(object)) {
+      const table = object as ErdTableNode
+      if (isLegacyErdTableGroup(object)) {
+        const left = object.left ?? 80
+        const top = object.top ?? 80
+        const rows = (table.erdRows ?? []) as ERDTableRow[]
+        const header = object instanceof Group
+          ? object
+              .getObjects()
+              .find((o) => (o as FabricObject & { erdTableRole?: string }).erdTableRole === 'header')
+          : null
+        const name =
+          header && 'text' in header ? String((header as { text?: string }).text ?? 'Table') : 'Table'
+        canvas.remove(object)
+        createErdTableNode(canvas, {
+          label: name,
+          left,
+          top,
+          props: {
+            rows,
+            variant: table.erdTableVariant ?? 'key-name-type',
+          },
+        })
+        continue
+      }
+      attachERDTableBehavior(object)
+      lockErdTableChildren(object)
+      applyPartialLayout(canvas, object)
+      freezeSubtreeOffsets(canvas, object)
+      reflowErdTableNode(object)
+      continue
+    }
+
+    if (isUmlClassNode(object)) {
+      const node = object as UmlClassNode
+      const slot = node.umlClassSlot
+      const isSimple = slot === 'simple' || slot === 'primitive'
+      // Migrate legacy FixedLayout Group shells to design-frame trees.
+      if (isLegacyUmlClassGroup(object) && !isSimple) {
+        const left = object.left ?? 80
+        const top = object.top ?? 80
+        const shapeKind = String(node.shapeKind ?? 'cls.class')
+        const attrs = node.umlClassAttributes?.length
+          ? node.umlClassAttributes
+          : ['+ id: string']
+        const ops = node.umlClassOperations?.length
+          ? node.umlClassOperations
+          : node.umlClassCompartments === 2
+            ? []
+            : ['+ save(): void']
+        canvas.remove(object)
+        createUmlClassNode(canvas, {
+          name: node.umlClassName ?? 'ClassName',
+          stereotype: node.umlClassStereotype,
+          abstract: node.umlClassAbstract,
+          attributes: attrs,
+          operations: ops,
+          compartments: node.umlClassCompartments === 2 ? 2 : 3,
+          themeSlot: (slot ?? 'class') as NonNullable<UmlClassNode['umlClassSlot']>,
+          shapeKind,
+          left,
+          top,
+        })
+        continue
+      }
+      attachUmlClassBehavior(object)
+      lockUmlClassChildren(object)
+      if (!isLegacyUmlClassGroup(object)) {
+        applyPartialLayout(canvas, object)
+        freezeSubtreeOffsets(canvas, object)
+      }
+      reflowUmlClassNode(object)
+      continue
+    }
 
     // Auto-routed connectors own their controls; just re-glue them after the loop.
     if (object instanceof ElbowConnector) {
@@ -134,6 +403,9 @@ export function rehydrateCanvasObjects(canvas: Canvas, options: RehydrateOptions
         }
         connector.endpointConnections = connections
       }
+      if (connector.shapeKind === 'line') {
+        ensureLineHeadRendering(object)
+      }
       enableLineVertexEditing(canvas, object, options.onEndpointDrag)
       object.off('selected')
       object.on('selected', () => {
@@ -141,8 +413,19 @@ export function rehydrateCanvasObjects(canvas: Canvas, options: RehydrateOptions
       })
     }
 
-    if (isFlowchartNode(object)) {
+    if (isFlowchartNode(object) && !object.compoundNode) {
       attachFlowchartScaleBehavior(object)
+      layoutFlowchartLabels(object)
+    }
+
+    if (object instanceof Path && isVectorObject(object)) {
+      applyVectorObjectChrome(object)
+    }
+
+    const actor = object as Group & { actorNode?: boolean }
+    if (actor.actorNode) {
+      attachActorBehavior(actor)
+      reflowActorNode(actor)
     }
   }
 
@@ -157,8 +440,8 @@ export function rehydrateCanvasObjects(canvas: Canvas, options: RehydrateOptions
   canvas.requestRenderAll()
 }
 
-/** Build a serializable playground document from the live canvas. */
-export function canvasToDocument(canvas: Canvas): PlaygroundDocument {
+/** Serialize live canvas object graph (no viewport). */
+export function canvasToFabricJson(canvas: Canvas): Record<string, unknown> {
   registerCanvasCustomProperties()
 
   const raw = canvas.toObject([...CANVAS_CUSTOM_PROPERTIES]) as Record<string, unknown>
@@ -168,16 +451,43 @@ export function canvasToDocument(canvas: Canvas): PlaygroundDocument {
       Boolean(entry) && typeof entry === 'object' && !isExcludedSerialized(entry as Record<string, unknown>)
   )
 
-  // Drop viewport size / transform — restored canvas keeps the live stage size & pan/zoom.
   delete raw.width
   delete raw.height
   delete raw.viewportTransform
+  return raw
+}
 
+/** Build a serializable playground document from the live canvas (single-page V1). */
+export function canvasToDocument(canvas: Canvas): PlaygroundDocumentV1 {
   return {
     version: 1,
     app: 'fabric-playground',
     exportedAt: new Date().toISOString(),
-    canvas: raw,
+    canvas: canvasToFabricJson(canvas),
+  }
+}
+
+/** Multi-page export. */
+export function pagesToDocument(
+  pages: { id: string; name: string; fabricJson: Record<string, unknown> }[],
+  activePageId: string,
+  variables: DesignVariable[] = [],
+  components: DesignComponent[] = [],
+  prototypeFlows: PrototypeFlow[] = []
+): PlaygroundDocumentV2 {
+  return {
+    version: 2,
+    app: 'fabric-playground',
+    exportedAt: new Date().toISOString(),
+    activePageId,
+    pages: pages.map((p) => ({
+      id: p.id,
+      name: p.name,
+      canvas: p.fabricJson,
+    })),
+    variables: sanitizeVariables(variables),
+    components: sanitizeComponents(components),
+    prototypeFlows: sanitizePrototypeFlows(prototypeFlows),
   }
 }
 
@@ -191,11 +501,66 @@ export function exportCanvasAsJson(canvas: Canvas, filename = 'canvas') {
 }
 
 function extractFabricJson(parsed: unknown): Record<string, unknown> {
-  if (isPlaygroundDocument(parsed)) {
+  if (isPlaygroundDocumentV2(parsed)) {
+    const active =
+      parsed.pages.find((p) => p.id === parsed.activePageId) ?? parsed.pages[0]
+    return active.canvas
+  }
+  if (isPlaygroundDocumentV1(parsed)) {
     return parsed.canvas
   }
   if (parsed && typeof parsed === 'object' && Array.isArray((parsed as { objects?: unknown }).objects)) {
     return parsed as Record<string, unknown>
+  }
+  throw new Error('Unrecognized JSON — expected a Fabric canvas or playground export.')
+}
+
+/** Normalize any supported export into pages for the shell. */
+export function documentToPages(parsed: unknown): {
+  pages: { id: string; name: string; fabricJson: Record<string, unknown> }[]
+  activePageId: string
+  variables: DesignVariable[]
+  components: DesignComponent[]
+  prototypeFlows: PrototypeFlow[]
+} {
+  if (isPlaygroundDocumentV2(parsed)) {
+    return {
+      pages: parsed.pages.map((p) => ({
+        id: p.id,
+        name: p.name,
+        fabricJson: p.canvas,
+      })),
+      activePageId: parsed.activePageId,
+      variables: sanitizeVariables(parsed.variables),
+      components: sanitizeComponents(parsed.components),
+      prototypeFlows: sanitizePrototypeFlows(parsed.prototypeFlows),
+    }
+  }
+  if (isPlaygroundDocumentV1(parsed)) {
+    const id = `page_${Math.random().toString(36).slice(2, 10)}`
+    return {
+      pages: [{ id, name: 'Page 1', fabricJson: parsed.canvas }],
+      activePageId: id,
+      variables: [],
+      components: [],
+      prototypeFlows: [],
+    }
+  }
+  if (parsed && typeof parsed === 'object' && Array.isArray((parsed as { objects?: unknown }).objects)) {
+    const id = `page_${Math.random().toString(36).slice(2, 10)}`
+    return {
+      pages: [
+        {
+          id,
+          name: 'Page 1',
+          fabricJson: parsed as Record<string, unknown>,
+        },
+      ],
+      activePageId: id,
+      variables: [],
+      components: [],
+      prototypeFlows: [],
+    }
   }
   throw new Error('Unrecognized JSON — expected a Fabric canvas or playground export.')
 }

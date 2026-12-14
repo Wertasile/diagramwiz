@@ -1,0 +1,5618 @@
+{
+ "schemaVersion": 1,
+ "units": "px",
+ "origin": "top-left, y down",
+ "samples": [
+  {
+   "sampleId": "flow.order_approval",
+   "family": "flowchart",
+   "title": "Order approval process",
+   "description": "Linear flow with two decisions, an input step, a database write and a rejection branch. Shows the core ISO symbols together.",
+   "canvas": {
+    "w": 520,
+    "h": 640
+   },
+   "editable": [
+    "Replace step text",
+    "Add steps by duplicating a process node",
+    "Relabel Yes/No branches"
+   ],
+   "nodes": [
+    {
+     "id": "start",
+     "component": "flow.terminator",
+     "x": 190,
+     "y": 10,
+     "w": 120,
+     "h": 40,
+     "label": "Start"
+    },
+    {
+     "id": "recv",
+     "component": "flow.io",
+     "x": 180,
+     "y": 72,
+     "w": 140,
+     "h": 46,
+     "label": "Receive order"
+    },
+    {
+     "id": "val",
+     "component": "flow.process",
+     "x": 190,
+     "y": 140,
+     "w": 120,
+     "h": 46,
+     "label": "Validate order"
+    },
+    {
+     "id": "stock",
+     "component": "flow.decision",
+     "x": 170,
+     "y": 208,
+     "w": 160,
+     "h": 80,
+     "label": "In stock?"
+    },
+    {
+     "id": "res",
+     "component": "flow.process",
+     "x": 190,
+     "y": 312,
+     "w": 120,
+     "h": 46,
+     "label": "Reserve stock"
+    },
+    {
+     "id": "pay",
+     "component": "flow.decision",
+     "x": 170,
+     "y": 380,
+     "w": 160,
+     "h": 80,
+     "label": "Payment OK?"
+    },
+    {
+     "id": "db",
+     "component": "flow.database",
+     "x": 204,
+     "y": 486,
+     "w": 92,
+     "h": 56,
+     "label": "Orders DB"
+    },
+    {
+     "id": "ship",
+     "component": "flow.process",
+     "x": 190,
+     "y": 564,
+     "w": 120,
+     "h": 40,
+     "label": "Ship order"
+    },
+    {
+     "id": "end",
+     "component": "flow.terminator",
+     "x": 390,
+     "y": 566,
+     "w": 100,
+     "h": 36,
+     "label": "End"
+    },
+    {
+     "id": "back",
+     "component": "flow.process",
+     "x": 380,
+     "y": 226,
+     "w": 120,
+     "h": 44,
+     "label": "Create\nbackorder"
+    },
+    {
+     "id": "rej",
+     "component": "flow.process",
+     "x": 380,
+     "y": 398,
+     "w": 120,
+     "h": 44,
+     "label": "Reject order"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e1",
+     "component": "flow.arrow",
+     "from": "start",
+     "to": "recv"
+    },
+    {
+     "id": "e2",
+     "component": "flow.arrow",
+     "from": "recv",
+     "to": "val"
+    },
+    {
+     "id": "e3",
+     "component": "flow.arrow",
+     "from": "val",
+     "to": "stock"
+    },
+    {
+     "id": "e4",
+     "component": "flow.arrow",
+     "from": "stock",
+     "to": "res",
+     "label": "Yes"
+    },
+    {
+     "id": "e5",
+     "component": "flow.arrow",
+     "from": "stock",
+     "to": "back",
+     "label": "No"
+    },
+    {
+     "id": "e6",
+     "component": "flow.arrow",
+     "from": "res",
+     "to": "pay"
+    },
+    {
+     "id": "e7",
+     "component": "flow.arrow",
+     "from": "pay",
+     "to": "db",
+     "label": "Yes"
+    },
+    {
+     "id": "e8",
+     "component": "flow.arrow",
+     "from": "pay",
+     "to": "rej",
+     "label": "No"
+    },
+    {
+     "id": "e9",
+     "component": "flow.arrow",
+     "from": "db",
+     "to": "ship"
+    },
+    {
+     "id": "e10",
+     "component": "flow.arrow",
+     "from": "ship",
+     "to": "end"
+    },
+    {
+     "id": "e11",
+     "component": "flow.arrow",
+     "from": "back",
+     "to": "end",
+     "fromPort": "r",
+     "toPort": "r",
+     "route": "orthogonal",
+     "props": {
+      "mid": 530
+     }
+    },
+    {
+     "id": "e12",
+     "component": "flow.arrow",
+     "from": "rej",
+     "to": "end",
+     "fromPort": "b",
+     "toPort": "t"
+    }
+   ]
+  },
+  {
+   "sampleId": "flow.support_swimlane",
+   "family": "flowchart",
+   "title": "Support ticket handling (swimlanes)",
+   "description": "Three-lane process: each lane is an actor. Shows swimlane container, subprocess, document and cross-lane arrows.",
+   "canvas": {
+    "w": 620,
+    "h": 360
+   },
+   "editable": [
+    "Rename lanes",
+    "Move steps between lanes",
+    "Add lanes"
+   ],
+   "nodes": [
+    {
+     "id": "lanes",
+     "component": "flow.swimlane",
+     "x": 10,
+     "y": 10,
+     "w": 600,
+     "h": 330,
+     "props": {
+      "lanes": [
+       "Customer",
+       "Support",
+       "Engineering"
+      ]
+     }
+    },
+    {
+     "id": "s",
+     "component": "flow.terminator",
+     "x": 50,
+     "y": 50,
+     "w": 80,
+     "h": 34,
+     "label": "Start"
+    },
+    {
+     "id": "open",
+     "component": "flow.process",
+     "x": 160,
+     "y": 45,
+     "w": 110,
+     "h": 44,
+     "label": "Submit ticket"
+    },
+    {
+     "id": "tri",
+     "component": "flow.process",
+     "x": 160,
+     "y": 150,
+     "w": 110,
+     "h": 44,
+     "label": "Triage"
+    },
+    {
+     "id": "can",
+     "component": "flow.decision",
+     "x": 300,
+     "y": 142,
+     "w": 100,
+     "h": 60,
+     "label": "Fixable?"
+    },
+    {
+     "id": "ans",
+     "component": "flow.document",
+     "x": 430,
+     "y": 150,
+     "w": 110,
+     "h": 44,
+     "label": "Reply with fix"
+    },
+    {
+     "id": "bug",
+     "component": "flow.predefined_process",
+     "x": 290,
+     "y": 255,
+     "w": 120,
+     "h": 44,
+     "label": "Bug-fix workflow"
+    },
+    {
+     "id": "rel",
+     "component": "flow.process",
+     "x": 430,
+     "y": 255,
+     "w": 110,
+     "h": 44,
+     "label": "Release patch"
+    },
+    {
+     "id": "e",
+     "component": "flow.terminator",
+     "x": 500,
+     "y": 50,
+     "w": 80,
+     "h": 34,
+     "label": "Resolved"
+    }
+   ],
+   "edges": [
+    {
+     "id": "1",
+     "component": "flow.arrow",
+     "from": "s",
+     "to": "open"
+    },
+    {
+     "id": "2",
+     "component": "flow.arrow",
+     "from": "open",
+     "to": "tri",
+     "route": "orthogonal"
+    },
+    {
+     "id": "3",
+     "component": "flow.arrow",
+     "from": "tri",
+     "to": "can"
+    },
+    {
+     "id": "4",
+     "component": "flow.arrow",
+     "from": "can",
+     "to": "ans",
+     "label": "Yes"
+    },
+    {
+     "id": "5",
+     "component": "flow.arrow",
+     "from": "can",
+     "to": "bug",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal",
+     "label": "No"
+    },
+    {
+     "id": "6",
+     "component": "flow.arrow",
+     "from": "bug",
+     "to": "rel"
+    },
+    {
+     "id": "7",
+     "component": "flow.arrow",
+     "from": "ans",
+     "to": "e",
+     "fromPort": "t",
+     "toPort": "b",
+     "route": "orthogonal"
+    },
+    {
+     "id": "8",
+     "component": "flow.arrow",
+     "from": "rel",
+     "to": "ans",
+     "fromPort": "t",
+     "toPort": "b"
+    }
+   ]
+  },
+  {
+   "sampleId": "cls.shop_domain",
+   "family": "class",
+   "title": "Online shop domain model",
+   "description": "Entities, an abstract base, an interface with two implementations, an enumeration and a data type. Uses every relationship type.",
+   "canvas": {
+    "w": 700,
+    "h": 470
+   },
+   "editable": [
+    "Edit class names and member rows",
+    "Change multiplicity text",
+    "Swap relationship types"
+   ],
+   "nodes": [
+    {
+     "id": "cust",
+     "component": "cls.class",
+     "x": 20,
+     "y": 20,
+     "w": 170,
+     "h": 110,
+     "label": "Customer",
+     "props": {
+      "attrs": [
+       "- id : int",
+       "- name : string",
+       "- email : string"
+      ],
+      "ops": [
+       "+ placeOrder() : Order"
+      ]
+     }
+    },
+    {
+     "id": "addr",
+     "component": "cls.data_type",
+     "x": 20,
+     "y": 190,
+     "w": 170,
+     "h": 70,
+     "label": "Address",
+     "props": {
+      "attrs": [
+       "street : string",
+       "city : string"
+      ],
+      "ops": []
+     }
+    },
+    {
+     "id": "order",
+     "component": "cls.class",
+     "x": 270,
+     "y": 20,
+     "w": 170,
+     "h": 120,
+     "label": "Order",
+     "props": {
+      "attrs": [
+       "- id : int",
+       "- date : Date",
+       "- status : OrderStatus"
+      ],
+      "ops": [
+       "+ total() : Money",
+       "+ cancel() : void"
+      ]
+     }
+    },
+    {
+     "id": "status",
+     "component": "cls.enumeration",
+     "x": 270,
+     "y": 200,
+     "w": 170,
+     "h": 92,
+     "label": "OrderStatus",
+     "props": {
+      "attrs": [
+       "NEW",
+       "PAID",
+       "SHIPPED",
+       "CANCELLED"
+      ]
+     }
+    },
+    {
+     "id": "item",
+     "component": "cls.class",
+     "x": 520,
+     "y": 20,
+     "w": 160,
+     "h": 90,
+     "label": "OrderItem",
+     "props": {
+      "attrs": [
+       "- qty : int",
+       "- price : Money"
+      ],
+      "ops": []
+     }
+    },
+    {
+     "id": "prod",
+     "component": "cls.abstract_class",
+     "x": 520,
+     "y": 170,
+     "w": 160,
+     "h": 100,
+     "label": "Product",
+     "props": {
+      "attrs": [
+       "# sku : string",
+       "# name : string"
+      ],
+      "ops": [
+       "+ price() : Money"
+      ]
+     }
+    },
+    {
+     "id": "book",
+     "component": "cls.class",
+     "x": 420,
+     "y": 340,
+     "w": 120,
+     "h": 60,
+     "label": "Book",
+     "props": {
+      "attrs": [
+       "- isbn : string"
+      ],
+      "ops": []
+     }
+    },
+    {
+     "id": "dvd",
+     "component": "cls.class",
+     "x": 570,
+     "y": 340,
+     "w": 120,
+     "h": 60,
+     "label": "Dvd",
+     "props": {
+      "attrs": [
+       "- minutes : int"
+      ],
+      "ops": []
+     }
+    },
+    {
+     "id": "pay",
+     "component": "cls.interface",
+     "x": 270,
+     "y": 340,
+     "w": 110,
+     "h": 66,
+     "label": "Payable",
+     "props": {
+      "attrs": [],
+      "ops": [
+       "+ pay(m : Money)"
+      ]
+     }
+    },
+    {
+     "id": "card",
+     "component": "cls.class",
+     "x": 270,
+     "y": 425,
+     "w": 110,
+     "h": 36,
+     "label": "CardPayment",
+     "props": {
+      "attrs": [],
+      "ops": []
+     }
+    },
+    {
+     "id": "pkg",
+     "component": "cls.note",
+     "x": 40,
+     "y": 330,
+     "w": 150,
+     "h": 60,
+     "label": "Customers can have\nmany addresses"
+    }
+   ],
+   "edges": [
+    {
+     "id": "a1",
+     "component": "cls.association",
+     "from": "cust",
+     "to": "order",
+     "fromPort": "r",
+     "toPort": "l",
+     "label": "places",
+     "props": {
+      "startLabel": "1",
+      "endLabel": "0..*"
+     }
+    },
+    {
+     "id": "a2",
+     "component": "cls.composition",
+     "from": "item",
+     "to": "order",
+     "fromPort": "l",
+     "toPort": "r",
+     "props": {
+      "startLabel": "1..*",
+      "endLabel": "1"
+     }
+    },
+    {
+     "id": "a3",
+     "component": "cls.directed_association",
+     "from": "item",
+     "to": "prod",
+     "label": "refers to",
+     "props": {
+      "startLabel": "*",
+      "endLabel": "1"
+     }
+    },
+    {
+     "id": "a4",
+     "component": "cls.generalization",
+     "from": "book",
+     "to": "prod",
+     "fromPort": "t",
+     "toPort": "b",
+     "route": "orthogonal"
+    },
+    {
+     "id": "a5",
+     "component": "cls.generalization",
+     "from": "dvd",
+     "to": "prod",
+     "fromPort": "t",
+     "toPort": "b",
+     "route": "orthogonal"
+    },
+    {
+     "id": "a6",
+     "component": "cls.dependency",
+     "from": "order",
+     "to": "status",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "a7",
+     "component": "cls.aggregation",
+     "from": "addr",
+     "to": "cust",
+     "fromPort": "t",
+     "toPort": "b",
+     "props": {
+      "startLabel": "*"
+     }
+    },
+    {
+     "id": "a8",
+     "component": "cls.realization",
+     "from": "card",
+     "to": "pay",
+     "fromPort": "t",
+     "toPort": "b"
+    }
+   ]
+  },
+  {
+   "sampleId": "seq.login",
+   "family": "sequence",
+   "title": "User login with alt fragment",
+   "description": "Actor, service, external and database participants, activation bars, sync/return messages and an alt (success / failure) combined fragment.",
+   "canvas": {
+    "w": 660,
+    "h": 420
+   },
+   "editable": [
+    "Rename participants and message text",
+    "Add messages by y position",
+    "Change fragment operator"
+   ],
+   "kind": "sequence",
+   "participants": [
+    {
+     "id": "u",
+     "component": "seq.actor",
+     "label": "User",
+     "x": 60
+    },
+    {
+     "id": "w",
+     "component": "seq.participant",
+     "label": "Web App",
+     "x": 200
+    },
+    {
+     "id": "a",
+     "component": "seq.service",
+     "label": "Auth Service",
+     "x": 360
+    },
+    {
+     "id": "d",
+     "component": "seq.database",
+     "label": "Users DB",
+     "x": 520
+    }
+   ],
+   "messages": [
+    {
+     "from": "u",
+     "to": "w",
+     "y": 90,
+     "label": "enter credentials",
+     "num": 1
+    },
+    {
+     "from": "w",
+     "to": "a",
+     "y": 120,
+     "label": "login(user, pwd)",
+     "num": 2
+    },
+    {
+     "from": "a",
+     "to": "d",
+     "y": 150,
+     "label": "findUser(user)",
+     "num": 3
+    },
+    {
+     "from": "d",
+     "to": "a",
+     "y": 176,
+     "label": "user record",
+     "type": "return"
+    },
+    {
+     "from": "a",
+     "to": "a",
+     "y": 200,
+     "label": "verifyHash()",
+     "type": "self"
+    },
+    {
+     "from": "a",
+     "to": "w",
+     "y": 268,
+     "label": "token",
+     "type": "return"
+    },
+    {
+     "from": "w",
+     "to": "u",
+     "y": 294,
+     "label": "show dashboard",
+     "type": "return"
+    },
+    {
+     "from": "a",
+     "to": "w",
+     "y": 344,
+     "label": "401 Unauthorized",
+     "type": "return"
+    },
+    {
+     "from": "w",
+     "to": "u",
+     "y": 370,
+     "label": "show error",
+     "type": "return"
+    }
+   ],
+   "activations": [
+    {
+     "on": "w",
+     "y1": 112,
+     "y2": 300
+    },
+    {
+     "on": "a",
+     "y1": 130,
+     "y2": 275
+    },
+    {
+     "on": "d",
+     "y1": 142,
+     "y2": 180
+    }
+   ],
+   "fragments": [
+    {
+     "operator": "alt",
+     "guard": "[password valid]",
+     "x": 100,
+     "y": 236,
+     "w": 500,
+     "h": 162,
+     "dividers": [
+      {
+       "y": 314,
+       "guard": "[else]"
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "x": 560,
+     "y": 92,
+     "w": 90,
+     "h": 36,
+     "text": "bcrypt hash\ncompare"
+    }
+   ]
+  },
+  {
+   "sampleId": "seq.zenuml_checkout",
+   "family": "sequence",
+   "title": "ZenUML-style checkout (if / loop)",
+   "description": "Same sequence components used by ZenUML: nested calls create activations automatically; control flow uses if/else and loop fragments.",
+   "canvas": {
+    "w": 640,
+    "h": 400
+   },
+   "editable": [
+    "Edit method names",
+    "Wrap calls in loop/if fragments"
+   ],
+   "kind": "sequence",
+   "participants": [
+    {
+     "id": "c",
+     "component": "seq.actor",
+     "label": "Client",
+     "x": 60
+    },
+    {
+     "id": "o",
+     "component": "seq.participant",
+     "label": "OrderService",
+     "x": 230
+    },
+    {
+     "id": "i",
+     "component": "seq.participant",
+     "label": "Inventory",
+     "x": 400
+    },
+    {
+     "id": "p",
+     "component": "seq.external",
+     "label": "Payments",
+     "x": 550
+    }
+   ],
+   "messages": [
+    {
+     "from": "c",
+     "to": "o",
+     "y": 90,
+     "label": "checkout(cart)"
+    },
+    {
+     "from": "o",
+     "to": "i",
+     "y": 160,
+     "label": "reserve(item)"
+    },
+    {
+     "from": "i",
+     "to": "o",
+     "y": 186,
+     "label": "ok",
+     "type": "return"
+    },
+    {
+     "from": "o",
+     "to": "p",
+     "y": 250,
+     "label": "charge(total)"
+    },
+    {
+     "from": "p",
+     "to": "o",
+     "y": 276,
+     "label": "receipt",
+     "type": "return"
+    },
+    {
+     "from": "o",
+     "to": "c",
+     "y": 300,
+     "label": "order confirmed",
+     "type": "return"
+    },
+    {
+     "from": "o",
+     "to": "c",
+     "y": 350,
+     "label": "out of stock",
+     "type": "return"
+    }
+   ],
+   "activations": [
+    {
+     "on": "o",
+     "y1": 82,
+     "y2": 360
+    },
+    {
+     "on": "i",
+     "y1": 152,
+     "y2": 190
+    },
+    {
+     "on": "p",
+     "y1": 242,
+     "y2": 280
+    }
+   ],
+   "fragments": [
+    {
+     "operator": "loop",
+     "guard": "[for each item]",
+     "x": 140,
+     "y": 122,
+     "w": 330,
+     "h": 90
+    },
+    {
+     "operator": "if",
+     "guard": "(paymentOk)",
+     "x": 140,
+     "y": 222,
+     "w": 470,
+     "h": 140,
+     "dividers": [
+      {
+       "y": 326,
+       "guard": "else"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "sampleId": "erd.ecommerce",
+   "family": "erd",
+   "title": "E-commerce schema (crow's foot)",
+   "description": "Six tables with PK / FK / UK badges, types and cardinality markers. Solid lines = identifying, dashed = non-identifying.",
+   "canvas": {
+    "w": 770,
+    "h": 520
+   },
+   "editable": [
+    "Add / remove column rows",
+    "Change cardinality markers on each end",
+    "Rename tables"
+   ],
+   "nodes": [
+    {
+     "id": "users",
+     "component": "erd.table_entity",
+     "x": 20,
+     "y": 20,
+     "w": 190,
+     "h": 98,
+     "label": "users",
+     "props": {
+      "rows": [
+       [
+        "PK",
+        "id",
+        "int"
+       ],
+       [
+        "UK",
+        "email",
+        "varchar"
+       ],
+       [
+        "",
+        "name",
+        "varchar"
+       ],
+       [
+        "",
+        "created_at",
+        "timestamp"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "addr",
+     "component": "erd.table_entity",
+     "x": 20,
+     "y": 200,
+     "w": 190,
+     "h": 98,
+     "label": "addresses",
+     "props": {
+      "rows": [
+       [
+        "PK",
+        "id",
+        "int"
+       ],
+       [
+        "FK",
+        "user_id",
+        "int"
+       ],
+       [
+        "",
+        "street",
+        "varchar"
+       ],
+       [
+        "",
+        "city",
+        "varchar"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "orders",
+     "component": "erd.table_entity",
+     "x": 290,
+     "y": 20,
+     "w": 190,
+     "h": 116,
+     "label": "orders",
+     "props": {
+      "rows": [
+       [
+        "PK",
+        "id",
+        "int"
+       ],
+       [
+        "FK",
+        "user_id",
+        "int"
+       ],
+       [
+        "FK",
+        "address_id",
+        "int"
+       ],
+       [
+        "",
+        "status",
+        "varchar"
+       ],
+       [
+        "",
+        "total",
+        "decimal"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "items",
+     "component": "erd.table_entity",
+     "x": 290,
+     "y": 230,
+     "w": 190,
+     "h": 98,
+     "label": "order_items",
+     "props": {
+      "rows": [
+       [
+        "PK",
+        "order_id",
+        "int"
+       ],
+       [
+        "PK",
+        "product_id",
+        "int"
+       ],
+       [
+        "",
+        "qty",
+        "int"
+       ],
+       [
+        "",
+        "unit_price",
+        "decimal"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "prod",
+     "component": "erd.table_entity",
+     "x": 550,
+     "y": 230,
+     "w": 190,
+     "h": 98,
+     "label": "products",
+     "props": {
+      "rows": [
+       [
+        "PK",
+        "id",
+        "int"
+       ],
+       [
+        "FK",
+        "category_id",
+        "int"
+       ],
+       [
+        "",
+        "name",
+        "varchar"
+       ],
+       [
+        "",
+        "price",
+        "decimal"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "cat",
+     "component": "erd.table_entity",
+     "x": 550,
+     "y": 50,
+     "w": 190,
+     "h": 62,
+     "label": "categories",
+     "props": {
+      "rows": [
+       [
+        "PK",
+        "id",
+        "int"
+       ],
+       [
+        "",
+        "name",
+        "varchar"
+       ]
+      ]
+     }
+    }
+   ],
+   "edges": [
+    {
+     "id": "r1",
+     "component": "erd.relationship_line",
+     "from": "users",
+     "to": "orders",
+     "fromPort": "r",
+     "toPort": "l",
+     "label": "places",
+     "props": {
+      "startMarker": "cf_one",
+      "endMarker": "cf_zero_many"
+     }
+    },
+    {
+     "id": "r2",
+     "component": "erd.relationship_line",
+     "from": "users",
+     "to": "addr",
+     "fromPort": "b",
+     "toPort": "t",
+     "label": "has",
+     "props": {
+      "startMarker": "cf_one",
+      "endMarker": "cf_zero_many"
+     }
+    },
+    {
+     "id": "r3",
+     "component": "erd.relationship_line",
+     "from": "orders",
+     "to": "items",
+     "fromPort": "b",
+     "toPort": "t",
+     "label": "contains",
+     "props": {
+      "startMarker": "cf_one",
+      "endMarker": "cf_one_many"
+     }
+    },
+    {
+     "id": "r4",
+     "component": "erd.relationship_line",
+     "from": "prod",
+     "to": "items",
+     "fromPort": "l",
+     "toPort": "r",
+     "label": "sold as",
+     "props": {
+      "startMarker": "cf_one",
+      "endMarker": "cf_zero_many"
+     }
+    },
+    {
+     "id": "r5",
+     "component": "erd.relationship_line",
+     "from": "cat",
+     "to": "prod",
+     "fromPort": "b",
+     "toPort": "t",
+     "label": "groups",
+     "props": {
+      "startMarker": "cf_one",
+      "endMarker": "cf_zero_many",
+      "dash": "5 3"
+     }
+    }
+   ]
+  },
+  {
+   "sampleId": "erd.chen_university",
+   "family": "erd",
+   "title": "University enrolment (Chen notation)",
+   "description": "Chen notation: entities, a relationship diamond, key / multivalued / derived attributes and cardinality labels.",
+   "canvas": {
+    "w": 640,
+    "h": 340
+   },
+   "editable": [
+    "Rename entities",
+    "Add attributes (ellipses) linked with plain lines",
+    "Change 1 / N / M labels"
+   ],
+   "nodes": [
+    {
+     "id": "stu",
+     "component": "erd.entity",
+     "x": 50,
+     "y": 140,
+     "w": 110,
+     "h": 48,
+     "label": "Student"
+    },
+    {
+     "id": "rel",
+     "component": "erd.relationship",
+     "x": 250,
+     "y": 136,
+     "w": 110,
+     "h": 56,
+     "label": "Enrolls in"
+    },
+    {
+     "id": "cou",
+     "component": "erd.entity",
+     "x": 460,
+     "y": 140,
+     "w": 110,
+     "h": 48,
+     "label": "Course"
+    },
+    {
+     "id": "a1",
+     "component": "erd.key_attribute",
+     "x": 20,
+     "y": 40,
+     "w": 80,
+     "h": 34,
+     "label": "student_id"
+    },
+    {
+     "id": "a2",
+     "component": "erd.attribute",
+     "x": 110,
+     "y": 24,
+     "w": 70,
+     "h": 34,
+     "label": "name"
+    },
+    {
+     "id": "a3",
+     "component": "erd.derived_attribute",
+     "x": 20,
+     "y": 240,
+     "w": 70,
+     "h": 34,
+     "label": "age"
+    },
+    {
+     "id": "a4",
+     "component": "erd.multivalued_attribute",
+     "x": 110,
+     "y": 254,
+     "w": 90,
+     "h": 38,
+     "label": "phones"
+    },
+    {
+     "id": "c1",
+     "component": "erd.key_attribute",
+     "x": 430,
+     "y": 40,
+     "w": 80,
+     "h": 34,
+     "label": "course_id"
+    },
+    {
+     "id": "c2",
+     "component": "erd.attribute",
+     "x": 530,
+     "y": 60,
+     "w": 70,
+     "h": 34,
+     "label": "title"
+    },
+    {
+     "id": "g",
+     "component": "erd.attribute",
+     "x": 260,
+     "y": 236,
+     "w": 70,
+     "h": 34,
+     "label": "grade"
+    }
+   ],
+   "edges": [
+    {
+     "id": "1",
+     "component": "erd.chen_line",
+     "from": "stu",
+     "to": "rel",
+     "fromPort": "r",
+     "toPort": "l",
+     "label": "N",
+     "props": {
+      "endLabel": null
+     }
+    },
+    {
+     "id": "2",
+     "component": "erd.chen_line",
+     "from": "rel",
+     "to": "cou",
+     "fromPort": "r",
+     "toPort": "l",
+     "label": "M"
+    },
+    {
+     "id": "3",
+     "component": "erd.chen_line",
+     "from": "stu",
+     "to": "a1",
+     "fromPort": "t",
+     "toPort": "b"
+    },
+    {
+     "id": "4",
+     "component": "erd.chen_line",
+     "from": "stu",
+     "to": "a2",
+     "fromPort": "t",
+     "toPort": "b"
+    },
+    {
+     "id": "5",
+     "component": "erd.chen_line",
+     "from": "stu",
+     "to": "a3",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "6",
+     "component": "erd.chen_line",
+     "from": "stu",
+     "to": "a4",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "7",
+     "component": "erd.chen_line",
+     "from": "cou",
+     "to": "c1",
+     "fromPort": "t",
+     "toPort": "b"
+    },
+    {
+     "id": "8",
+     "component": "erd.chen_line",
+     "from": "cou",
+     "to": "c2",
+     "fromPort": "t",
+     "toPort": "b"
+    },
+    {
+     "id": "9",
+     "component": "erd.chen_line",
+     "from": "rel",
+     "to": "g",
+     "fromPort": "b",
+     "toPort": "t"
+    }
+   ]
+  },
+  {
+   "sampleId": "st.order_lifecycle",
+   "family": "state",
+   "title": "Order lifecycle",
+   "description": "Initial / final states, a state with entry/exit/do rows, a choice pseudostate, a composite state and guarded transitions.",
+   "canvas": {
+    "w": 700,
+    "h": 380
+   },
+   "editable": [
+    "Add states by duplicating",
+    "Edit event [guard] / action text",
+    "Add entry/exit rows"
+   ],
+   "nodes": [
+    {
+     "id": "i",
+     "component": "st.initial",
+     "x": 20,
+     "y": 60,
+     "w": 18,
+     "h": 18
+    },
+    {
+     "id": "new",
+     "component": "st.state",
+     "x": 80,
+     "y": 40,
+     "w": 110,
+     "h": 58,
+     "label": "New",
+     "props": {
+      "rows": [
+       "entry / notify()"
+      ]
+     }
+    },
+    {
+     "id": "chk",
+     "component": "st.choice",
+     "x": 250,
+     "y": 57,
+     "w": 24,
+     "h": 24
+    },
+    {
+     "id": "pay",
+     "component": "st.state",
+     "x": 330,
+     "y": 40,
+     "w": 110,
+     "h": 58,
+     "label": "Paid"
+    },
+    {
+     "id": "comp",
+     "component": "st.composite",
+     "x": 330,
+     "y": 150,
+     "w": 330,
+     "h": 170,
+     "label": "Fulfilment"
+    },
+    {
+     "id": "pick",
+     "component": "st.state",
+     "x": 350,
+     "y": 190,
+     "w": 90,
+     "h": 50,
+     "label": "Picking"
+    },
+    {
+     "id": "pack",
+     "component": "st.state",
+     "x": 470,
+     "y": 190,
+     "w": 90,
+     "h": 50,
+     "label": "Packing"
+    },
+    {
+     "id": "ship",
+     "component": "st.state",
+     "x": 570,
+     "y": 250,
+     "w": 76,
+     "h": 50,
+     "label": "Shipped"
+    },
+    {
+     "id": "ci",
+     "component": "st.initial",
+     "x": 345,
+     "y": 262,
+     "w": 12,
+     "h": 12
+    },
+    {
+     "id": "canc",
+     "component": "st.state",
+     "x": 80,
+     "y": 200,
+     "w": 110,
+     "h": 50,
+     "label": "Cancelled"
+    },
+    {
+     "id": "end",
+     "component": "st.final",
+     "x": 230,
+     "y": 330,
+     "w": 24,
+     "h": 24
+    }
+   ],
+   "edges": [
+    {
+     "id": "1",
+     "component": "st.transition",
+     "from": "i",
+     "to": "new"
+    },
+    {
+     "id": "2",
+     "component": "st.transition",
+     "from": "new",
+     "to": "chk",
+     "label": "submit"
+    },
+    {
+     "id": "3",
+     "component": "st.transition",
+     "from": "chk",
+     "to": "pay",
+     "label": "[valid]"
+    },
+    {
+     "id": "4",
+     "component": "st.transition",
+     "from": "chk",
+     "to": "canc",
+     "fromPort": "b",
+     "toPort": "r",
+     "route": "orthogonal",
+     "label": "[invalid]"
+    },
+    {
+     "id": "5",
+     "component": "st.transition",
+     "from": "pay",
+     "to": "pick",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal",
+     "label": "paid"
+    },
+    {
+     "id": "6",
+     "component": "st.transition",
+     "from": "pick",
+     "to": "pack"
+    },
+    {
+     "id": "7",
+     "component": "st.transition",
+     "from": "pack",
+     "to": "ship",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal"
+    },
+    {
+     "id": "8",
+     "component": "st.transition",
+     "from": "ci",
+     "to": "pick",
+     "fromPort": "t",
+     "toPort": "l",
+     "route": "orthogonal"
+    },
+    {
+     "id": "9",
+     "component": "st.transition",
+     "from": "canc",
+     "to": "end",
+     "fromPort": "b",
+     "toPort": "l",
+     "route": "orthogonal"
+    },
+    {
+     "id": "10",
+     "component": "st.transition",
+     "from": "ship",
+     "to": "end",
+     "fromPort": "b",
+     "toPort": "r",
+     "route": "orthogonal"
+    }
+   ]
+  },
+  {
+   "sampleId": "mm.product_launch",
+   "family": "mindmap",
+   "title": "Product launch plan",
+   "description": "Central topic, four coloured branches with sub-topics and one cross-link. Colours are per branch; sub-topics inherit a lighter tint.",
+   "canvas": {
+    "w": 880,
+    "h": 380
+   },
+   "editable": [
+    "Add sub-topics under a branch",
+    "Recolour branches",
+    "Add cross-links"
+   ],
+   "nodes": [
+    {
+     "id": "root",
+     "component": "mm.root",
+     "x": 365,
+     "y": 160,
+     "w": 150,
+     "h": 56,
+     "label": "Product\nlaunch"
+    },
+    {
+     "id": "b0",
+     "component": "mm.branch",
+     "x": 590,
+     "y": 70,
+     "w": 110,
+     "h": 34,
+     "label": "Marketing",
+     "props": {
+      "color": "t"
+     }
+    },
+    {
+     "id": "s00",
+     "component": "mm.subbranch",
+     "x": 740,
+     "y": 36,
+     "w": 110,
+     "h": 24,
+     "label": "Social ads",
+     "props": {
+      "color": "t"
+     }
+    },
+    {
+     "id": "s01",
+     "component": "mm.subbranch",
+     "x": 740,
+     "y": 70,
+     "w": 110,
+     "h": 24,
+     "label": "Press kit",
+     "props": {
+      "color": "t"
+     }
+    },
+    {
+     "id": "s02",
+     "component": "mm.subbranch",
+     "x": 740,
+     "y": 104,
+     "w": 110,
+     "h": 24,
+     "label": "Launch event",
+     "props": {
+      "color": "t"
+     }
+    },
+    {
+     "id": "b1",
+     "component": "mm.branch",
+     "x": 590,
+     "y": 270,
+     "w": 110,
+     "h": 34,
+     "label": "Engineering",
+     "props": {
+      "color": "b"
+     }
+    },
+    {
+     "id": "s10",
+     "component": "mm.subbranch",
+     "x": 740,
+     "y": 236,
+     "w": 110,
+     "h": 24,
+     "label": "Feature freeze",
+     "props": {
+      "color": "b"
+     }
+    },
+    {
+     "id": "s11",
+     "component": "mm.subbranch",
+     "x": 740,
+     "y": 270,
+     "w": 110,
+     "h": 24,
+     "label": "Load test",
+     "props": {
+      "color": "b"
+     }
+    },
+    {
+     "id": "s12",
+     "component": "mm.subbranch",
+     "x": 740,
+     "y": 304,
+     "w": 110,
+     "h": 24,
+     "label": "Release plan",
+     "props": {
+      "color": "b"
+     }
+    },
+    {
+     "id": "b2",
+     "component": "mm.branch",
+     "x": 180,
+     "y": 70,
+     "w": 110,
+     "h": 34,
+     "label": "Support",
+     "props": {
+      "color": "o"
+     }
+    },
+    {
+     "id": "s20",
+     "component": "mm.subbranch",
+     "x": 40,
+     "y": 36,
+     "w": 110,
+     "h": 24,
+     "label": "FAQ",
+     "props": {
+      "color": "o"
+     }
+    },
+    {
+     "id": "s21",
+     "component": "mm.subbranch",
+     "x": 40,
+     "y": 70,
+     "w": 110,
+     "h": 24,
+     "label": "Training",
+     "props": {
+      "color": "o"
+     }
+    },
+    {
+     "id": "s22",
+     "component": "mm.subbranch",
+     "x": 40,
+     "y": 104,
+     "w": 110,
+     "h": 24,
+     "label": "Runbook",
+     "props": {
+      "color": "o"
+     }
+    },
+    {
+     "id": "b3",
+     "component": "mm.branch",
+     "x": 180,
+     "y": 270,
+     "w": 110,
+     "h": 34,
+     "label": "Legal",
+     "props": {
+      "color": "p"
+     }
+    },
+    {
+     "id": "s30",
+     "component": "mm.subbranch",
+     "x": 40,
+     "y": 236,
+     "w": 110,
+     "h": 24,
+     "label": "Terms",
+     "props": {
+      "color": "p"
+     }
+    },
+    {
+     "id": "s31",
+     "component": "mm.subbranch",
+     "x": 40,
+     "y": 270,
+     "w": 110,
+     "h": 24,
+     "label": "Privacy",
+     "props": {
+      "color": "p"
+     }
+    },
+    {
+     "id": "s32",
+     "component": "mm.subbranch",
+     "x": 40,
+     "y": 304,
+     "w": 110,
+     "h": 24,
+     "label": "Licences",
+     "props": {
+      "color": "p"
+     }
+    }
+   ],
+   "edges": [
+    {
+     "id": "l0",
+     "component": "mm.branch_link",
+     "from": "root",
+     "to": "b0",
+     "fromPort": "r",
+     "toPort": "l",
+     "route": "curved",
+     "props": {
+      "color": "#0F7B7B",
+      "width": 3
+     }
+    },
+    {
+     "id": "k00",
+     "component": "mm.branch_link",
+     "from": "b0",
+     "to": "s00",
+     "fromPort": "r",
+     "toPort": "l",
+     "route": "curved",
+     "props": {
+      "color": "#0F7B7B",
+      "width": 1.6
+     }
+    },
+    {
+     "id": "k01",
+     "component": "mm.branch_link",
+     "from": "b0",
+     "to": "s01",
+     "fromPort": "r",
+     "toPort": "l",
+     "route": "curved",
+     "props": {
+      "color": "#0F7B7B",
+      "width": 1.6
+     }
+    },
+    {
+     "id": "k02",
+     "component": "mm.branch_link",
+     "from": "b0",
+     "to": "s02",
+     "fromPort": "r",
+     "toPort": "l",
+     "route": "curved",
+     "props": {
+      "color": "#0F7B7B",
+      "width": 1.6
+     }
+    },
+    {
+     "id": "l1",
+     "component": "mm.branch_link",
+     "from": "root",
+     "to": "b1",
+     "fromPort": "r",
+     "toPort": "l",
+     "route": "curved",
+     "props": {
+      "color": "#1F5FA8",
+      "width": 3
+     }
+    },
+    {
+     "id": "k10",
+     "component": "mm.branch_link",
+     "from": "b1",
+     "to": "s10",
+     "fromPort": "r",
+     "toPort": "l",
+     "route": "curved",
+     "props": {
+      "color": "#1F5FA8",
+      "width": 1.6
+     }
+    },
+    {
+     "id": "k11",
+     "component": "mm.branch_link",
+     "from": "b1",
+     "to": "s11",
+     "fromPort": "r",
+     "toPort": "l",
+     "route": "curved",
+     "props": {
+      "color": "#1F5FA8",
+      "width": 1.6
+     }
+    },
+    {
+     "id": "k12",
+     "component": "mm.branch_link",
+     "from": "b1",
+     "to": "s12",
+     "fromPort": "r",
+     "toPort": "l",
+     "route": "curved",
+     "props": {
+      "color": "#1F5FA8",
+      "width": 1.6
+     }
+    },
+    {
+     "id": "l2",
+     "component": "mm.branch_link",
+     "from": "root",
+     "to": "b2",
+     "fromPort": "l",
+     "toPort": "r",
+     "route": "curved",
+     "props": {
+      "color": "#E58A1F",
+      "width": 3
+     }
+    },
+    {
+     "id": "k20",
+     "component": "mm.branch_link",
+     "from": "b2",
+     "to": "s20",
+     "fromPort": "l",
+     "toPort": "r",
+     "route": "curved",
+     "props": {
+      "color": "#E58A1F",
+      "width": 1.6
+     }
+    },
+    {
+     "id": "k21",
+     "component": "mm.branch_link",
+     "from": "b2",
+     "to": "s21",
+     "fromPort": "l",
+     "toPort": "r",
+     "route": "curved",
+     "props": {
+      "color": "#E58A1F",
+      "width": 1.6
+     }
+    },
+    {
+     "id": "k22",
+     "component": "mm.branch_link",
+     "from": "b2",
+     "to": "s22",
+     "fromPort": "l",
+     "toPort": "r",
+     "route": "curved",
+     "props": {
+      "color": "#E58A1F",
+      "width": 1.6
+     }
+    },
+    {
+     "id": "l3",
+     "component": "mm.branch_link",
+     "from": "root",
+     "to": "b3",
+     "fromPort": "l",
+     "toPort": "r",
+     "route": "curved",
+     "props": {
+      "color": "#6B4FA3",
+      "width": 3
+     }
+    },
+    {
+     "id": "k30",
+     "component": "mm.branch_link",
+     "from": "b3",
+     "to": "s30",
+     "fromPort": "l",
+     "toPort": "r",
+     "route": "curved",
+     "props": {
+      "color": "#6B4FA3",
+      "width": 1.6
+     }
+    },
+    {
+     "id": "k31",
+     "component": "mm.branch_link",
+     "from": "b3",
+     "to": "s31",
+     "fromPort": "l",
+     "toPort": "r",
+     "route": "curved",
+     "props": {
+      "color": "#6B4FA3",
+      "width": 1.6
+     }
+    },
+    {
+     "id": "k32",
+     "component": "mm.branch_link",
+     "from": "b3",
+     "to": "s32",
+     "fromPort": "l",
+     "toPort": "r",
+     "route": "curved",
+     "props": {
+      "color": "#6B4FA3",
+      "width": 1.6
+     }
+    },
+    {
+     "id": "x1",
+     "component": "mm.crosslink",
+     "from": "s02",
+     "to": "s12",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "curved",
+     "label": "same date",
+     "props": {
+      "color": "#C0392B"
+     }
+    }
+   ]
+  },
+  {
+   "sampleId": "arch.web_platform",
+   "family": "architecture",
+   "title": "Web platform (microservices)",
+   "description": "Client, gateway, three services, database, cache, queue, identity and an external API grouped in network zones; connectors show protocols.",
+   "canvas": {
+    "w": 760,
+    "h": 440
+   },
+   "editable": [
+    "Swap node components (service ↔ database)",
+    "Edit protocol labels",
+    "Resize zones"
+   ],
+   "nodes": [
+    {
+     "id": "zone",
+     "component": "arch.zone",
+     "x": 150,
+     "y": 20,
+     "w": 590,
+     "h": 400,
+     "label": "VPC · eu-west-1",
+     "props": {
+      "color": "b"
+     }
+    },
+    {
+     "id": "zin",
+     "component": "arch.zone",
+     "x": 420,
+     "y": 50,
+     "w": 300,
+     "h": 340,
+     "label": "Private subnet",
+     "props": {
+      "color": "g"
+     }
+    },
+    {
+     "id": "user",
+     "component": "arch.user",
+     "x": 30,
+     "y": 130,
+     "w": 40,
+     "h": 50,
+     "label": "User"
+    },
+    {
+     "id": "web",
+     "component": "arch.web_app",
+     "x": 90,
+     "y": 220,
+     "w": 90,
+     "h": 56,
+     "label": "Web App"
+    },
+    {
+     "id": "gw",
+     "component": "arch.gateway",
+     "x": 180,
+     "y": 110,
+     "w": 100,
+     "h": 52,
+     "label": "API Gateway"
+    },
+    {
+     "id": "auth",
+     "component": "arch.identity",
+     "x": 180,
+     "y": 40,
+     "w": 100,
+     "h": 44,
+     "label": "Identity"
+    },
+    {
+     "id": "orders",
+     "component": "arch.service",
+     "x": 330,
+     "y": 100,
+     "w": 100,
+     "h": 56,
+     "label": "Orders"
+    },
+    {
+     "id": "cat",
+     "component": "arch.service",
+     "x": 330,
+     "y": 180,
+     "w": 100,
+     "h": 56,
+     "label": "Catalog"
+    },
+    {
+     "id": "pay",
+     "component": "arch.service",
+     "x": 330,
+     "y": 270,
+     "w": 100,
+     "h": 56,
+     "label": "Payments"
+    },
+    {
+     "id": "db",
+     "component": "arch.database",
+     "x": 470,
+     "y": 90,
+     "w": 80,
+     "h": 70,
+     "label": "Orders DB"
+    },
+    {
+     "id": "cache",
+     "component": "arch.cache",
+     "x": 470,
+     "y": 190,
+     "w": 80,
+     "h": 66,
+     "label": "Redis"
+    },
+    {
+     "id": "q",
+     "component": "arch.queue",
+     "x": 470,
+     "y": 340,
+     "w": 110,
+     "h": 40,
+     "label": "Events"
+    },
+    {
+     "id": "ext",
+     "component": "arch.external_api",
+     "x": 610,
+     "y": 250,
+     "w": 110,
+     "h": 70,
+     "label": "Stripe API"
+    },
+    {
+     "id": "mon",
+     "component": "arch.monitoring",
+     "x": 610,
+     "y": 100,
+     "w": 100,
+     "h": 44,
+     "label": "Monitoring"
+    }
+   ],
+   "edges": [
+    {
+     "id": "1",
+     "component": "arch.flow",
+     "from": "user",
+     "to": "web",
+     "route": "orthogonal",
+     "label": "HTTPS"
+    },
+    {
+     "id": "2",
+     "component": "arch.flow",
+     "from": "web",
+     "to": "gw",
+     "fromPort": "t",
+     "toPort": "l",
+     "route": "orthogonal"
+    },
+    {
+     "id": "3",
+     "component": "arch.dependency",
+     "from": "gw",
+     "to": "auth",
+     "fromPort": "t",
+     "toPort": "b",
+     "label": "verify"
+    },
+    {
+     "id": "4",
+     "component": "arch.flow",
+     "from": "gw",
+     "to": "orders",
+     "label": "gRPC"
+    },
+    {
+     "id": "5",
+     "component": "arch.flow",
+     "from": "gw",
+     "to": "cat",
+     "fromPort": "b",
+     "toPort": "l",
+     "route": "orthogonal"
+    },
+    {
+     "id": "6",
+     "component": "arch.flow",
+     "from": "orders",
+     "to": "db"
+    },
+    {
+     "id": "7",
+     "component": "arch.flow",
+     "from": "cat",
+     "to": "cache"
+    },
+    {
+     "id": "9",
+     "component": "arch.event_link",
+     "from": "pay",
+     "to": "q",
+     "fromPort": "b",
+     "toPort": "l",
+     "route": "orthogonal",
+     "label": "OrderPaid"
+    },
+    {
+     "id": "10",
+     "component": "arch.flow",
+     "from": "pay",
+     "to": "ext",
+     "fromPort": "r",
+     "toPort": "l",
+     "label": "REST"
+    },
+    {
+     "id": "11",
+     "component": "arch.dependency",
+     "from": "db",
+     "to": "mon",
+     "fromPort": "r",
+     "toPort": "l"
+    }
+   ]
+  },
+  {
+   "sampleId": "blk.control_loop",
+   "family": "block",
+   "title": "Closed-loop control system",
+   "description": "Blocks with ports, a summing junction and a feedback path (all directed connections), grouped into a controller boundary.",
+   "canvas": {
+    "w": 700,
+    "h": 260
+   },
+   "editable": [
+    "Rename blocks",
+    "Add blocks into the group",
+    "Add feedback paths"
+   ],
+   "nodes": [
+    {
+     "id": "in",
+     "component": "blk.block",
+     "x": 20,
+     "y": 100,
+     "w": 80,
+     "h": 44,
+     "label": "Setpoint"
+    },
+    {
+     "id": "sum",
+     "component": "blk.junction",
+     "x": 130,
+     "y": 114,
+     "w": 16,
+     "h": 16
+    },
+    {
+     "id": "g",
+     "component": "blk.group",
+     "x": 180,
+     "y": 50,
+     "w": 230,
+     "h": 150,
+     "label": "Controller"
+    },
+    {
+     "id": "pid",
+     "component": "blk.block",
+     "x": 200,
+     "y": 100,
+     "w": 80,
+     "h": 44,
+     "label": "PID"
+    },
+    {
+     "id": "lim",
+     "component": "blk.block",
+     "x": 310,
+     "y": 100,
+     "w": 80,
+     "h": 44,
+     "label": "Limiter"
+    },
+    {
+     "id": "plant",
+     "component": "blk.block",
+     "x": 450,
+     "y": 100,
+     "w": 90,
+     "h": 44,
+     "label": "Plant"
+    },
+    {
+     "id": "out",
+     "component": "blk.block",
+     "x": 590,
+     "y": 100,
+     "w": 80,
+     "h": 44,
+     "label": "Output"
+    },
+    {
+     "id": "sens",
+     "component": "blk.block",
+     "x": 330,
+     "y": 200,
+     "w": 90,
+     "h": 40,
+     "label": "Sensor"
+    }
+   ],
+   "edges": [
+    {
+     "id": "1",
+     "component": "blk.arrow",
+     "from": "in",
+     "to": "sum"
+    },
+    {
+     "id": "2",
+     "component": "blk.arrow",
+     "from": "sum",
+     "to": "pid"
+    },
+    {
+     "id": "3",
+     "component": "blk.arrow",
+     "from": "pid",
+     "to": "lim"
+    },
+    {
+     "id": "4",
+     "component": "blk.arrow",
+     "from": "lim",
+     "to": "plant"
+    },
+    {
+     "id": "5",
+     "component": "blk.arrow",
+     "from": "plant",
+     "to": "out"
+    },
+    {
+     "id": "6",
+     "component": "blk.arrow",
+     "from": "plant",
+     "to": "sens",
+     "fromPort": "b",
+     "toPort": "r",
+     "route": "orthogonal"
+    },
+    {
+     "id": "7",
+     "component": "blk.arrow",
+     "from": "sens",
+     "to": "sum",
+     "fromPort": "l",
+     "toPort": "b",
+     "route": "orthogonal",
+     "label": "feedback"
+    }
+   ]
+  },
+  {
+   "sampleId": "c4.banking_context",
+   "family": "c4",
+   "title": "Internet banking — system context",
+   "description": "C4 level 1: a person, the system in scope, two external systems and labelled relationships with technology.",
+   "canvas": {
+    "w": 700,
+    "h": 380
+   },
+   "editable": [
+    "Edit name / description text",
+    "Add external systems",
+    "Switch to container level by nesting a boundary"
+   ],
+   "nodes": [
+    {
+     "id": "cust",
+     "component": "c4.person",
+     "x": 40,
+     "y": 30,
+     "w": 160,
+     "h": 130,
+     "label": "Customer",
+     "props": {
+      "desc": "A bank customer\nwith accounts"
+     }
+    },
+    {
+     "id": "bank",
+     "component": "c4.software_system",
+     "x": 270,
+     "y": 50,
+     "w": 200,
+     "h": 100,
+     "label": "Internet Banking",
+     "props": {
+      "tech": "[Software System]",
+      "desc": "Lets customers view\naccounts and pay"
+     }
+    },
+    {
+     "id": "mail",
+     "component": "c4.external_system",
+     "x": 540,
+     "y": 30,
+     "w": 150,
+     "h": 100,
+     "label": "E-mail System",
+     "props": {
+      "tech": "[External]",
+      "desc": "Sends e-mails"
+     }
+    },
+    {
+     "id": "core",
+     "component": "c4.external_system",
+     "x": 270,
+     "y": 250,
+     "w": 200,
+     "h": 100,
+     "label": "Mainframe Banking",
+     "props": {
+      "tech": "[External]",
+      "desc": "Stores accounts\nand transactions"
+     }
+    }
+   ],
+   "edges": [
+    {
+     "id": "1",
+     "component": "c4.relationship",
+     "from": "cust",
+     "to": "bank",
+     "label": "Views balances"
+    },
+    {
+     "id": "2",
+     "component": "c4.relationship",
+     "from": "bank",
+     "to": "mail",
+     "label": "Sends e-mail"
+    },
+    {
+     "id": "3",
+     "component": "c4.relationship",
+     "from": "bank",
+     "to": "core",
+     "fromPort": "b",
+     "toPort": "t",
+     "label": "Reads / writes"
+    }
+   ]
+  },
+  {
+   "sampleId": "cyn.framework",
+   "family": "cynefin",
+   "title": "Cynefin with situations placed",
+   "description": "Four domains in standard positions (Complex top-left, Complicated top-right, Chaotic bottom-left, Clear bottom-right), Confusion in the centre, situation sticky notes and a movement arrow.",
+   "canvas": {
+    "w": 620,
+    "h": 430
+   },
+   "editable": [
+    "Move stickies between domains",
+    "Edit response patterns"
+   ],
+   "nodes": [
+    {
+     "id": "cx",
+     "component": "cyn.complex",
+     "x": 10,
+     "y": 10,
+     "w": 300,
+     "h": 200,
+     "label": "Complex",
+     "props": {
+      "response": "Probe → Sense → Respond"
+     }
+    },
+    {
+     "id": "cp",
+     "component": "cyn.complicated",
+     "x": 310,
+     "y": 10,
+     "w": 300,
+     "h": 200,
+     "label": "Complicated",
+     "props": {
+      "response": "Sense → Analyse → Respond"
+     }
+    },
+    {
+     "id": "ch",
+     "component": "cyn.chaotic",
+     "x": 10,
+     "y": 210,
+     "w": 300,
+     "h": 200,
+     "label": "Chaotic",
+     "props": {
+      "response": "Act → Sense → Respond"
+     }
+    },
+    {
+     "id": "cl",
+     "component": "cyn.clear",
+     "x": 310,
+     "y": 210,
+     "w": 300,
+     "h": 200,
+     "label": "Clear",
+     "props": {
+      "response": "Sense → Categorise → Respond"
+     }
+    },
+    {
+     "id": "cf",
+     "component": "cyn.confusion",
+     "x": 265,
+     "y": 175,
+     "w": 90,
+     "h": 70,
+     "label": "Confusion"
+    },
+    {
+     "id": "i1",
+     "component": "cyn.item",
+     "x": 40,
+     "y": 70,
+     "w": 100,
+     "h": 34,
+     "label": "New market\nentry"
+    },
+    {
+     "id": "i2",
+     "component": "cyn.item",
+     "x": 160,
+     "y": 120,
+     "w": 100,
+     "h": 34,
+     "label": "Culture change"
+    },
+    {
+     "id": "i3",
+     "component": "cyn.item",
+     "x": 360,
+     "y": 70,
+     "w": 110,
+     "h": 34,
+     "label": "Engine\nrefactor"
+    },
+    {
+     "id": "i4",
+     "component": "cyn.item",
+     "x": 480,
+     "y": 120,
+     "w": 100,
+     "h": 34,
+     "label": "Tax audit"
+    },
+    {
+     "id": "i5",
+     "component": "cyn.item",
+     "x": 60,
+     "y": 280,
+     "w": 110,
+     "h": 34,
+     "label": "Data centre\nfire"
+    },
+    {
+     "id": "i6",
+     "component": "cyn.item",
+     "x": 380,
+     "y": 290,
+     "w": 110,
+     "h": 34,
+     "label": "Password reset"
+    },
+    {
+     "id": "i7",
+     "component": "cyn.item",
+     "x": 480,
+     "y": 340,
+     "w": 100,
+     "h": 34,
+     "label": "Invoice run"
+    }
+   ],
+   "edges": [
+    {
+     "id": "m1",
+     "component": "cyn.transition",
+     "from": "i5",
+     "to": "i1",
+     "fromPort": "t",
+     "toPort": "b",
+     "route": "curved",
+     "label": "stabilise"
+    },
+    {
+     "id": "m2",
+     "component": "cyn.transition",
+     "from": "i1",
+     "to": "i3",
+     "fromPort": "r",
+     "toPort": "l",
+     "route": "curved",
+     "label": "with experience"
+    }
+   ]
+  },
+  {
+   "sampleId": "evm.add_to_cart",
+   "family": "eventmodeling",
+   "title": "Add to cart & checkout",
+   "description": "Timeline with three lanes (UI, command/read model, events), screens, commands, events, a read model and an automation. Time flows left to right.",
+   "canvas": {
+    "w": 760,
+    "h": 370
+   },
+   "editable": [
+    "Insert steps along the timeline",
+    "Add error events (red outline)",
+    "Add Given/When/Then rules"
+   ],
+   "nodes": [
+    {
+     "id": "l1",
+     "component": "evm.lane",
+     "x": 10,
+     "y": 10,
+     "w": 740,
+     "h": 110,
+     "label": "UI / Actor"
+    },
+    {
+     "id": "l2",
+     "component": "evm.lane",
+     "x": 10,
+     "y": 125,
+     "w": 740,
+     "h": 110,
+     "label": "Commands / Views"
+    },
+    {
+     "id": "l3",
+     "component": "evm.lane",
+     "x": 10,
+     "y": 240,
+     "w": 740,
+     "h": 110,
+     "label": "Events"
+    },
+    {
+     "id": "s1",
+     "component": "evm.screen",
+     "x": 100,
+     "y": 22,
+     "w": 90,
+     "h": 86,
+     "label": "Product page"
+    },
+    {
+     "id": "s2",
+     "component": "evm.screen",
+     "x": 380,
+     "y": 22,
+     "w": 90,
+     "h": 86,
+     "label": "Cart"
+    },
+    {
+     "id": "s3",
+     "component": "evm.screen",
+     "x": 610,
+     "y": 22,
+     "w": 90,
+     "h": 86,
+     "label": "Receipt"
+    },
+    {
+     "id": "c1",
+     "component": "evm.command",
+     "x": 100,
+     "y": 150,
+     "w": 100,
+     "h": 56,
+     "label": "Add item"
+    },
+    {
+     "id": "rm",
+     "component": "evm.read_model",
+     "x": 270,
+     "y": 150,
+     "w": 100,
+     "h": 56,
+     "label": "Cart view"
+    },
+    {
+     "id": "c2",
+     "component": "evm.command",
+     "x": 380,
+     "y": 150,
+     "w": 100,
+     "h": 56,
+     "label": "Checkout"
+    },
+    {
+     "id": "rm2",
+     "component": "evm.read_model",
+     "x": 610,
+     "y": 150,
+     "w": 100,
+     "h": 56,
+     "label": "Order summary"
+    },
+    {
+     "id": "e1",
+     "component": "evm.event",
+     "x": 210,
+     "y": 265,
+     "w": 100,
+     "h": 56,
+     "label": "Item added"
+    },
+    {
+     "id": "e2",
+     "component": "evm.event",
+     "x": 410,
+     "y": 265,
+     "w": 100,
+     "h": 56,
+     "label": "Order placed"
+    },
+    {
+     "id": "e3",
+     "component": "evm.error_event",
+     "x": 520,
+     "y": 265,
+     "w": 100,
+     "h": 56,
+     "label": "Payment declined"
+    },
+    {
+     "id": "a1",
+     "component": "evm.automation",
+     "x": 640,
+     "y": 265,
+     "w": 100,
+     "h": 56,
+     "label": "Send e-mail"
+    }
+   ],
+   "edges": [
+    {
+     "id": "1",
+     "component": "evm.link",
+     "from": "s1",
+     "to": "c1",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "2",
+     "component": "evm.link",
+     "from": "c1",
+     "to": "e1",
+     "fromPort": "b",
+     "toPort": "l",
+     "route": "orthogonal"
+    },
+    {
+     "id": "3",
+     "component": "evm.link",
+     "from": "e1",
+     "to": "rm",
+     "fromPort": "t",
+     "toPort": "b",
+     "route": "orthogonal"
+    },
+    {
+     "id": "4",
+     "component": "evm.link",
+     "from": "rm",
+     "to": "s2",
+     "fromPort": "t",
+     "toPort": "l",
+     "route": "orthogonal"
+    },
+    {
+     "id": "5",
+     "component": "evm.link",
+     "from": "s2",
+     "to": "c2",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "6",
+     "component": "evm.link",
+     "from": "c2",
+     "to": "e2",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "7",
+     "component": "evm.link",
+     "from": "e2",
+     "to": "a1",
+     "fromPort": "b",
+     "toPort": "b",
+     "route": "orthogonal",
+     "props": {
+      "mid": 338
+     }
+    },
+    {
+     "id": "8",
+     "component": "evm.link",
+     "from": "e2",
+     "to": "rm2",
+     "fromPort": "t",
+     "toPort": "b",
+     "route": "orthogonal"
+    },
+    {
+     "id": "9",
+     "component": "evm.link",
+     "from": "rm2",
+     "to": "s3",
+     "fromPort": "t",
+     "toPort": "b"
+    }
+   ]
+  },
+  {
+   "sampleId": "kan.sprint_board",
+   "family": "kanban",
+   "title": "Sprint board",
+   "description": "Three columns with WIP limits, cards with IDs, label pills, assignee avatars and a blocked card.",
+   "canvas": {
+    "w": 740,
+    "h": 420
+   },
+   "editable": [
+    "Move cards between columns",
+    "Edit WIP limits",
+    "Add labels / assignees"
+   ],
+   "nodes": [
+    {
+     "id": "bd",
+     "component": "kan.board",
+     "x": 10,
+     "y": 10,
+     "w": 720,
+     "h": 400,
+     "label": "Sprint 12"
+    },
+    {
+     "id": "c1",
+     "component": "kan.backlog",
+     "x": 24,
+     "y": 40,
+     "w": 220,
+     "h": 350,
+     "label": "Backlog",
+     "props": {
+      "wip": ""
+     }
+    },
+    {
+     "id": "c2",
+     "component": "kan.column",
+     "x": 260,
+     "y": 40,
+     "w": 220,
+     "h": 350,
+     "label": "In progress",
+     "props": {
+      "wip": "2/3"
+     }
+    },
+    {
+     "id": "c3",
+     "component": "kan.column",
+     "x": 496,
+     "y": 40,
+     "w": 220,
+     "h": 350,
+     "label": "Done",
+     "props": {
+      "wip": ""
+     }
+    },
+    {
+     "id": "k1",
+     "component": "kan.card",
+     "x": 36,
+     "y": 76,
+     "w": 196,
+     "h": 70,
+     "label": "Design login page",
+     "props": {
+      "id": "PROJ-11",
+      "color": "b",
+      "labels": [
+       [
+        "design",
+        "p"
+       ],
+       [
+        "ui",
+        "b"
+       ]
+      ],
+      "who": "AB"
+     }
+    },
+    {
+     "id": "k2",
+     "component": "kan.card",
+     "x": 36,
+     "y": 156,
+     "w": 196,
+     "h": 70,
+     "label": "Add rate limiting",
+     "props": {
+      "id": "PROJ-14",
+      "color": "o",
+      "labels": [
+       [
+        "backend",
+        "t"
+       ]
+      ],
+      "who": "CD"
+     }
+    },
+    {
+     "id": "k3",
+     "component": "kan.card",
+     "x": 36,
+     "y": 236,
+     "w": 196,
+     "h": 70,
+     "label": "Write release notes",
+     "props": {
+      "id": "PROJ-15",
+      "color": "g",
+      "labels": [
+       [
+        "docs",
+        "g"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "k4",
+     "component": "kan.card",
+     "x": 272,
+     "y": 76,
+     "w": 196,
+     "h": 70,
+     "label": "Migrate user table",
+     "props": {
+      "id": "PROJ-9",
+      "color": "t",
+      "labels": [
+       [
+        "db",
+        "t"
+       ],
+       [
+        "urgent",
+        "r"
+       ]
+      ],
+      "who": "EF"
+     }
+    },
+    {
+     "id": "k5",
+     "component": "kan.card",
+     "x": 272,
+     "y": 156,
+     "w": 196,
+     "h": 70,
+     "label": "Payment webhook",
+     "props": {
+      "id": "PROJ-10",
+      "color": "r",
+      "labels": [
+       [
+        "blocked",
+        "r"
+       ]
+      ],
+      "who": "AB"
+     }
+    },
+    {
+     "id": "k6",
+     "component": "kan.card",
+     "x": 508,
+     "y": 76,
+     "w": 196,
+     "h": 70,
+     "label": "Set up CI",
+     "props": {
+      "id": "PROJ-3",
+      "color": "gr",
+      "labels": [
+       [
+        "infra",
+        "b"
+       ]
+      ],
+      "who": "CD"
+     }
+    },
+    {
+     "id": "k7",
+     "component": "kan.card",
+     "x": 508,
+     "y": 156,
+     "w": 196,
+     "h": 70,
+     "label": "Create repo",
+     "props": {
+      "id": "PROJ-1",
+      "color": "gr",
+      "labels": [
+       [
+        "infra",
+        "b"
+       ]
+      ],
+      "who": "EF"
+     }
+    }
+   ]
+  },
+  {
+   "sampleId": "tree.project_files",
+   "family": "treeview",
+   "title": "Project file tree",
+   "description": "Root, folders, files and a linked reference; connectors are orthogonal elbows.",
+   "canvas": {
+    "w": 670,
+    "h": 330
+   },
+   "editable": [
+    "Add nodes under any folder",
+    "Change node kind (folder / file)",
+    "Collapse subtrees"
+   ],
+   "nodes": [
+    {
+     "id": "r",
+     "component": "tree.root",
+     "x": 260,
+     "y": 10,
+     "w": 120,
+     "h": 34,
+     "label": "my-app"
+    },
+    {
+     "id": "src",
+     "component": "tree.node",
+     "x": 70,
+     "y": 90,
+     "w": 110,
+     "h": 32,
+     "label": "src/"
+    },
+    {
+     "id": "pub",
+     "component": "tree.node",
+     "x": 260,
+     "y": 90,
+     "w": 110,
+     "h": 32,
+     "label": "public/"
+    },
+    {
+     "id": "docs",
+     "component": "tree.node",
+     "x": 450,
+     "y": 90,
+     "w": 110,
+     "h": 32,
+     "label": "docs/"
+    },
+    {
+     "id": "a",
+     "component": "tree.leaf",
+     "x": 20,
+     "y": 170,
+     "w": 90,
+     "h": 28,
+     "label": "main.ts"
+    },
+    {
+     "id": "b",
+     "component": "tree.leaf",
+     "x": 120,
+     "y": 170,
+     "w": 90,
+     "h": 28,
+     "label": "app.vue"
+    },
+    {
+     "id": "c",
+     "component": "tree.node",
+     "x": 70,
+     "y": 230,
+     "w": 110,
+     "h": 32,
+     "label": "components/"
+    },
+    {
+     "id": "d",
+     "component": "tree.leaf",
+     "x": 250,
+     "y": 170,
+     "w": 100,
+     "h": 28,
+     "label": "index.html"
+    },
+    {
+     "id": "e",
+     "component": "tree.leaf",
+     "x": 360,
+     "y": 170,
+     "w": 100,
+     "h": 28,
+     "label": "favicon.ico"
+    },
+    {
+     "id": "f",
+     "component": "tree.leaf",
+     "x": 470,
+     "y": 170,
+     "w": 100,
+     "h": 28,
+     "label": "README.md"
+    },
+    {
+     "id": "g",
+     "component": "tree.link_node",
+     "x": 580,
+     "y": 170,
+     "w": 80,
+     "h": 28,
+     "label": "→ LICENSE"
+    }
+   ],
+   "edges": [
+    {
+     "id": "1",
+     "component": "tree.connector",
+     "from": "r",
+     "to": "src",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal"
+    },
+    {
+     "id": "2",
+     "component": "tree.connector",
+     "from": "r",
+     "to": "pub",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal"
+    },
+    {
+     "id": "3",
+     "component": "tree.connector",
+     "from": "r",
+     "to": "docs",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal"
+    },
+    {
+     "id": "4",
+     "component": "tree.connector",
+     "from": "src",
+     "to": "a",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal"
+    },
+    {
+     "id": "5",
+     "component": "tree.connector",
+     "from": "src",
+     "to": "b",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal"
+    },
+    {
+     "id": "6",
+     "component": "tree.connector",
+     "from": "b",
+     "to": "c",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal"
+    },
+    {
+     "id": "7",
+     "component": "tree.connector",
+     "from": "pub",
+     "to": "d",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal"
+    },
+    {
+     "id": "8",
+     "component": "tree.connector",
+     "from": "pub",
+     "to": "e",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal"
+    },
+    {
+     "id": "9",
+     "component": "tree.connector",
+     "from": "docs",
+     "to": "f",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal"
+    },
+    {
+     "id": "10",
+     "component": "tree.connector",
+     "from": "docs",
+     "to": "g",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal",
+     "props": {
+      "dash": "4 3"
+     }
+    }
+   ]
+  },
+  {
+   "sampleId": "uc.online_shop",
+   "family": "usecase",
+   "title": "Online shop use cases",
+   "description": "Primary and secondary actors, system boundary, include / extend and actor generalization.",
+   "canvas": {
+    "w": 700,
+    "h": 400
+   },
+   "editable": [
+    "Add use cases inside the boundary",
+    "Add actors outside it",
+    "Change include ↔ extend"
+   ],
+   "nodes": [
+    {
+     "id": "sys",
+     "component": "uc.system_boundary",
+     "x": 150,
+     "y": 10,
+     "w": 400,
+     "h": 380,
+     "label": "Online Shop"
+    },
+    {
+     "id": "cust",
+     "component": "uc.actor",
+     "x": 40,
+     "y": 160,
+     "w": 40,
+     "h": 60,
+     "label": "Customer"
+    },
+    {
+     "id": "adm",
+     "component": "uc.actor",
+     "x": 40,
+     "y": 290,
+     "w": 40,
+     "h": 60,
+     "label": "Admin"
+    },
+    {
+     "id": "pay",
+     "component": "uc.actor",
+     "x": 620,
+     "y": 170,
+     "w": 40,
+     "h": 60,
+     "label": "Payment\nGateway"
+    },
+    {
+     "id": "u1",
+     "component": "uc.use_case",
+     "x": 200,
+     "y": 50,
+     "w": 130,
+     "h": 50,
+     "label": "Browse catalogue"
+    },
+    {
+     "id": "u2",
+     "component": "uc.use_case",
+     "x": 200,
+     "y": 140,
+     "w": 130,
+     "h": 50,
+     "label": "Place order"
+    },
+    {
+     "id": "u3",
+     "component": "uc.use_case",
+     "x": 390,
+     "y": 140,
+     "w": 130,
+     "h": 50,
+     "label": "Pay online"
+    },
+    {
+     "id": "u4",
+     "component": "uc.use_case",
+     "x": 200,
+     "y": 230,
+     "w": 130,
+     "h": 50,
+     "label": "Apply coupon"
+    },
+    {
+     "id": "u5",
+     "component": "uc.use_case",
+     "x": 390,
+     "y": 230,
+     "w": 130,
+     "h": 50,
+     "label": "Track shipment"
+    },
+    {
+     "id": "u6",
+     "component": "uc.use_case",
+     "x": 250,
+     "y": 320,
+     "w": 150,
+     "h": 46,
+     "label": "Manage products"
+    }
+   ],
+   "edges": [
+    {
+     "id": "1",
+     "component": "uc.association",
+     "from": "cust",
+     "to": "u1"
+    },
+    {
+     "id": "2",
+     "component": "uc.association",
+     "from": "cust",
+     "to": "u2"
+    },
+    {
+     "id": "4",
+     "component": "uc.include",
+     "from": "u2",
+     "to": "u3",
+     "label": "«include»"
+    },
+    {
+     "id": "5",
+     "component": "uc.extend",
+     "from": "u4",
+     "to": "u2",
+     "fromPort": "t",
+     "toPort": "b",
+     "label": "«extend»"
+    },
+    {
+     "id": "6",
+     "component": "uc.association",
+     "from": "pay",
+     "to": "u3",
+     "fromPort": "l",
+     "toPort": "r"
+    },
+    {
+     "id": "7",
+     "component": "uc.association",
+     "from": "adm",
+     "to": "u6"
+    },
+    {
+     "id": "8",
+     "component": "uc.generalization",
+     "from": "adm",
+     "to": "cust",
+     "fromPort": "l",
+     "toPort": "l",
+     "route": "orthogonal",
+     "props": {
+      "mid": 22
+     }
+    }
+   ]
+  },
+  {
+   "sampleId": "req.braking",
+   "family": "requirement",
+   "title": "Braking system requirements",
+   "description": "Requirement cards with ID/text/risk rows, a design element and test case, linked by contains / derives / satisfies / verifies.",
+   "canvas": {
+    "w": 720,
+    "h": 420
+   },
+   "editable": [
+    "Edit text rows",
+    "Add derived requirements",
+    "Link test cases"
+   ],
+   "nodes": [
+    {
+     "id": "r1",
+     "component": "req.requirement",
+     "x": 260,
+     "y": 10,
+     "w": 200,
+     "h": 110,
+     "label": "Stopping distance",
+     "props": {
+      "rows": [
+       "Id: R1",
+       "Text: stop < 40 m @ 100 km/h",
+       "Risk: High",
+       "Verify: Test"
+      ]
+     }
+    },
+    {
+     "id": "r2",
+     "component": "req.performance",
+     "x": 30,
+     "y": 170,
+     "w": 190,
+     "h": 110,
+     "label": "Brake force",
+     "props": {
+      "rows": [
+       "Id: R1.1",
+       "Text: ≥ 8 m/s² decel.",
+       "Risk: Medium",
+       "Verify: Analysis"
+      ]
+     }
+    },
+    {
+     "id": "r3",
+     "component": "req.functional",
+     "x": 270,
+     "y": 170,
+     "w": 190,
+     "h": 110,
+     "label": "ABS control",
+     "props": {
+      "rows": [
+       "Id: R1.2",
+       "Text: prevent wheel lock",
+       "Risk: High",
+       "Verify: Test"
+      ]
+     }
+    },
+    {
+     "id": "el",
+     "component": "req.element",
+     "x": 510,
+     "y": 170,
+     "w": 190,
+     "h": 100,
+     "label": "BrakeController",
+     "props": {
+      "rows": [
+       "Type: ECU module",
+       "DocRef: SPEC-88"
+      ]
+     }
+    },
+    {
+     "id": "tc",
+     "component": "req.test_case",
+     "x": 270,
+     "y": 320,
+     "w": 190,
+     "h": 80,
+     "label": "Wet-road braking",
+     "props": {
+      "rows": [
+       "Method: Test"
+      ]
+     }
+    }
+   ],
+   "edges": [
+    {
+     "id": "1",
+     "component": "req.contains",
+     "from": "r1",
+     "to": "r2",
+     "fromPort": "b",
+     "toPort": "t",
+     "route": "orthogonal"
+    },
+    {
+     "id": "2",
+     "component": "req.contains",
+     "from": "r1",
+     "to": "r3",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "3",
+     "component": "req.satisfies",
+     "from": "el",
+     "to": "r3",
+     "label": "«satisfy»"
+    },
+    {
+     "id": "4",
+     "component": "req.verifies",
+     "from": "tc",
+     "to": "r3",
+     "fromPort": "t",
+     "toPort": "b",
+     "label": "«verify»"
+    },
+    {
+     "id": "5",
+     "component": "req.derives",
+     "from": "r2",
+     "to": "r1",
+     "fromPort": "t",
+     "toPort": "l",
+     "route": "orthogonal",
+     "label": "«deriveReqt»"
+    }
+   ]
+  },
+  {
+   "sampleId": "ujm.online_purchase",
+   "family": "userjourney",
+   "title": "Online purchase journey",
+   "description": "Persona, five stages, rows for actions / touchpoints / pain points / opportunities and an experience curve with score markers.",
+   "canvas": {
+    "w": 720,
+    "h": 420
+   },
+   "editable": [
+    "Add stages (columns)",
+    "Edit scores 1–5",
+    "Add pain points / opportunities"
+   ],
+   "nodes": [
+    {
+     "id": "p",
+     "component": "ujm.persona",
+     "x": 10,
+     "y": 8,
+     "w": 220,
+     "h": 76,
+     "label": "Sara, 29",
+     "props": {
+      "lines": [
+       "Wants: fast checkout",
+       "Pain: unclear delivery"
+      ]
+     }
+    },
+    {
+     "id": "stg0",
+     "component": "ujm.stage",
+     "x": 110,
+     "y": 96,
+     "w": 110,
+     "h": 28,
+     "label": "Discover",
+     "props": {
+      "color": "b"
+     }
+    },
+    {
+     "id": "stg1",
+     "component": "ujm.stage",
+     "x": 228,
+     "y": 96,
+     "w": 110,
+     "h": 28,
+     "label": "Compare",
+     "props": {
+      "color": "t"
+     }
+    },
+    {
+     "id": "stg2",
+     "component": "ujm.stage",
+     "x": 346,
+     "y": 96,
+     "w": 110,
+     "h": 28,
+     "label": "Purchase",
+     "props": {
+      "color": "p"
+     }
+    },
+    {
+     "id": "stg3",
+     "component": "ujm.stage",
+     "x": 464,
+     "y": 96,
+     "w": 110,
+     "h": 28,
+     "label": "Delivery",
+     "props": {
+      "color": "o"
+     }
+    },
+    {
+     "id": "stg4",
+     "component": "ujm.stage",
+     "x": 582,
+     "y": 96,
+     "w": 110,
+     "h": 28,
+     "label": "Support",
+     "props": {
+      "color": "gr"
+     }
+    },
+    {
+     "id": "rlActions",
+     "component": "ujm.rows",
+     "x": 8,
+     "y": 130,
+     "w": 92,
+     "h": 44,
+     "label": "Actions"
+    },
+    {
+     "id": "rlTouchpoints",
+     "component": "ujm.rows",
+     "x": 8,
+     "y": 190,
+     "w": 92,
+     "h": 32,
+     "label": "Touchpoints"
+    },
+    {
+     "id": "rlPain points",
+     "component": "ujm.rows",
+     "x": 8,
+     "y": 236,
+     "w": 92,
+     "h": 34,
+     "label": "Pain points"
+    },
+    {
+     "id": "rlOpportunities",
+     "component": "ujm.rows",
+     "x": 8,
+     "y": 282,
+     "w": 92,
+     "h": 34,
+     "label": "Opportunities"
+    },
+    {
+     "id": "rlExperience",
+     "component": "ujm.rows",
+     "x": 8,
+     "y": 332,
+     "w": 92,
+     "h": 44,
+     "label": "Experience"
+    },
+    {
+     "id": "a0",
+     "component": "ujm.action",
+     "x": 110,
+     "y": 130,
+     "w": 110,
+     "h": 44,
+     "label": "Search\nonline"
+    },
+    {
+     "id": "t0",
+     "component": "ujm.touchpoint",
+     "x": 116,
+     "y": 192,
+     "w": 98,
+     "h": 24,
+     "label": "Google"
+    },
+    {
+     "id": "p0",
+     "component": "ujm.pain_point",
+     "x": 110,
+     "y": 236,
+     "w": 110,
+     "h": 30,
+     "label": "Too many options"
+    },
+    {
+     "id": "o0",
+     "component": "ujm.opportunity",
+     "x": 110,
+     "y": 282,
+     "w": 110,
+     "h": 30,
+     "label": "Guided finder"
+    },
+    {
+     "id": "a1",
+     "component": "ujm.action",
+     "x": 228,
+     "y": 130,
+     "w": 110,
+     "h": 44,
+     "label": "Read\nreviews"
+    },
+    {
+     "id": "t1",
+     "component": "ujm.touchpoint",
+     "x": 234,
+     "y": 192,
+     "w": 98,
+     "h": 24,
+     "label": "Website"
+    },
+    {
+     "id": "o1",
+     "component": "ujm.opportunity",
+     "x": 228,
+     "y": 282,
+     "w": 110,
+     "h": 30,
+     "label": "Compare tool"
+    },
+    {
+     "id": "a2",
+     "component": "ujm.action",
+     "x": 346,
+     "y": 130,
+     "w": 110,
+     "h": 44,
+     "label": "Add to\ncart"
+    },
+    {
+     "id": "t2",
+     "component": "ujm.touchpoint",
+     "x": 352,
+     "y": 192,
+     "w": 98,
+     "h": 24,
+     "label": "Checkout"
+    },
+    {
+     "id": "p2",
+     "component": "ujm.pain_point",
+     "x": 346,
+     "y": 236,
+     "w": 110,
+     "h": 30,
+     "label": "Long form"
+    },
+    {
+     "id": "o2",
+     "component": "ujm.opportunity",
+     "x": 346,
+     "y": 282,
+     "w": 110,
+     "h": 30,
+     "label": "1-click pay"
+    },
+    {
+     "id": "a3",
+     "component": "ujm.action",
+     "x": 464,
+     "y": 130,
+     "w": 110,
+     "h": 44,
+     "label": "Track\nparcel"
+    },
+    {
+     "id": "t3",
+     "component": "ujm.touchpoint",
+     "x": 470,
+     "y": 192,
+     "w": 98,
+     "h": 24,
+     "label": "E-mail"
+    },
+    {
+     "id": "p3",
+     "component": "ujm.pain_point",
+     "x": 464,
+     "y": 236,
+     "w": 110,
+     "h": 30,
+     "label": "No updates"
+    },
+    {
+     "id": "o3",
+     "component": "ujm.opportunity",
+     "x": 464,
+     "y": 282,
+     "w": 110,
+     "h": 30,
+     "label": "SMS tracking"
+    },
+    {
+     "id": "a4",
+     "component": "ujm.action",
+     "x": 582,
+     "y": 130,
+     "w": 110,
+     "h": 44,
+     "label": "Chat with\nagent"
+    },
+    {
+     "id": "t4",
+     "component": "ujm.touchpoint",
+     "x": 588,
+     "y": 192,
+     "w": 98,
+     "h": 24,
+     "label": "Live chat"
+    },
+    {
+     "id": "p4",
+     "component": "ujm.pain_point",
+     "x": 582,
+     "y": 236,
+     "w": 110,
+     "h": 30,
+     "label": "Slow reply"
+    },
+    {
+     "id": "o4",
+     "component": "ujm.opportunity",
+     "x": 582,
+     "y": 282,
+     "w": 110,
+     "h": 30,
+     "label": "Chatbot"
+    },
+    {
+     "id": "cv",
+     "component": "ujm.curve",
+     "x": 165,
+     "y": 334,
+     "w": 472,
+     "h": 60,
+     "props": {
+      "points": [
+       [
+        0,
+        3
+       ],
+       [
+        0.25,
+        4
+       ],
+       [
+        0.5,
+        2
+       ],
+       [
+        0.75,
+        1
+       ],
+       [
+        1,
+        4
+       ]
+      ]
+     }
+    }
+   ],
+   "edges": []
+  },
+  {
+   "sampleId": "tl.company",
+   "family": "timeline",
+   "title": "Company history timeline",
+   "description": "Axis with ticks, events alternating above and below, a period bar, a milestone and a section band.",
+   "canvas": {
+    "w": 760,
+    "h": 300
+   },
+   "editable": [
+    "Add events along the axis",
+    "Change period length",
+    "Recolour sections"
+   ],
+   "nodes": [
+    {
+     "id": "sec",
+     "component": "tl.section",
+     "x": 40,
+     "y": 20,
+     "w": 300,
+     "h": 260,
+     "label": "Startup era",
+     "props": {
+      "color": "b"
+     }
+    },
+    {
+     "id": "sec2",
+     "component": "tl.section",
+     "x": 360,
+     "y": 20,
+     "w": 380,
+     "h": 260,
+     "label": "Growth era",
+     "props": {
+      "color": "o"
+     }
+    },
+    {
+     "id": "ax",
+     "component": "tl.axis",
+     "x": 20,
+     "y": 140,
+     "w": 720,
+     "h": 20,
+     "props": {
+      "ticks": [
+       [
+        "2018",
+        60
+       ],
+       [
+        "2019",
+        170
+       ],
+       [
+        "2020",
+        280
+       ],
+       [
+        "2021",
+        390
+       ],
+       [
+        "2022",
+        500
+       ],
+       [
+        "2023",
+        610
+       ],
+       [
+        "2024",
+        700
+       ]
+      ]
+     }
+    },
+    {
+     "id": "e1",
+     "component": "tl.event",
+     "x": 40,
+     "y": 50,
+     "w": 120,
+     "h": 64,
+     "label": "Founded",
+     "props": {
+      "date": "2018"
+     }
+    },
+    {
+     "id": "e2",
+     "component": "tl.event",
+     "x": 130,
+     "y": 176,
+     "w": 120,
+     "h": 64,
+     "label": "Seed round",
+     "props": {
+      "date": "2019"
+     }
+    },
+    {
+     "id": "e3",
+     "component": "tl.event",
+     "x": 270,
+     "y": 50,
+     "w": 120,
+     "h": 64,
+     "label": "First product",
+     "props": {
+      "date": "2020"
+     }
+    },
+    {
+     "id": "m",
+     "component": "tl.milestone",
+     "x": 376,
+     "y": 128,
+     "w": 24,
+     "h": 24,
+     "label": "v1.0"
+    },
+    {
+     "id": "p",
+     "component": "tl.period",
+     "x": 420,
+     "y": 116,
+     "w": 130,
+     "h": 16,
+     "label": "Series A runway",
+     "props": {
+      "color": "t"
+     }
+    },
+    {
+     "id": "e4",
+     "component": "tl.event",
+     "x": 410,
+     "y": 176,
+     "w": 120,
+     "h": 64,
+     "label": "Team of 50",
+     "props": {
+      "date": "2022"
+     }
+    },
+    {
+     "id": "e5",
+     "component": "tl.event",
+     "x": 560,
+     "y": 50,
+     "w": 120,
+     "h": 64,
+     "label": "Series B",
+     "props": {
+      "date": "2023"
+     }
+    },
+    {
+     "id": "e6",
+     "component": "tl.event",
+     "x": 640,
+     "y": 176,
+     "w": 100,
+     "h": 64,
+     "label": "Go global",
+     "props": {
+      "date": "2024"
+     }
+    }
+   ],
+   "edges": []
+  },
+  {
+   "sampleId": "wm.tea_shop",
+   "family": "wardley",
+   "title": "Tea shop value chain",
+   "description": "Canvas with the four evolution stages, a user anchor, components positioned by (visibility, evolution), dependency links and an evolution arrow.",
+   "canvas": {
+    "w": 720,
+    "h": 440
+   },
+   "editable": [
+    "Drag components to change evolution",
+    "Add dependency links",
+    "Add movement arrows"
+   ],
+   "nodes": [
+    {
+     "id": "cv",
+     "component": "wm.canvas",
+     "x": 50,
+     "y": 20,
+     "w": 640,
+     "h": 360
+    },
+    {
+     "id": "a",
+     "component": "wm.anchor",
+     "x": 330,
+     "y": 28,
+     "w": 100,
+     "h": 20,
+     "label": "Customer"
+    },
+    {
+     "id": "c1",
+     "component": "wm.component",
+     "x": 360,
+     "y": 86,
+     "w": 10,
+     "h": 10,
+     "label": "Cup of tea"
+    },
+    {
+     "id": "c2",
+     "component": "wm.component",
+     "x": 300,
+     "y": 160,
+     "w": 10,
+     "h": 10,
+     "label": "Tea"
+    },
+    {
+     "id": "c3",
+     "component": "wm.component",
+     "x": 460,
+     "y": 160,
+     "w": 10,
+     "h": 10,
+     "label": "Hot water"
+    },
+    {
+     "id": "c4",
+     "component": "wm.component",
+     "x": 240,
+     "y": 240,
+     "w": 10,
+     "h": 10,
+     "label": "Kettle"
+    },
+    {
+     "id": "c5",
+     "component": "wm.component",
+     "x": 540,
+     "y": 240,
+     "w": 10,
+     "h": 10,
+     "label": "Power"
+    },
+    {
+     "id": "c6",
+     "component": "wm.component",
+     "x": 140,
+     "y": 300,
+     "w": 10,
+     "h": 10,
+     "label": "Oat milk"
+    },
+    {
+     "id": "c7",
+     "component": "wm.component",
+     "x": 330,
+     "y": 300,
+     "w": 10,
+     "h": 10,
+     "label": "Cup"
+    },
+    {
+     "id": "c8",
+     "component": "wm.component",
+     "x": 640,
+     "y": 330,
+     "w": 10,
+     "h": 10,
+     "label": "Water supply"
+    }
+   ],
+   "edges": [
+    {
+     "id": "1",
+     "component": "wm.link",
+     "from": "a",
+     "to": "c1",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "2",
+     "component": "wm.link",
+     "from": "c1",
+     "to": "c2",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "3",
+     "component": "wm.link",
+     "from": "c1",
+     "to": "c3",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "4",
+     "component": "wm.link",
+     "from": "c3",
+     "to": "c4",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "5",
+     "component": "wm.link",
+     "from": "c3",
+     "to": "c5",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "6",
+     "component": "wm.link",
+     "from": "c2",
+     "to": "c7",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "7",
+     "component": "wm.link",
+     "from": "c5",
+     "to": "c8",
+     "fromPort": "b",
+     "toPort": "t"
+    },
+    {
+     "id": "8",
+     "component": "wm.evolution",
+     "from": "c6",
+     "to": "c7",
+     "fromPort": [
+      7,
+      0.5
+     ],
+     "toPort": "l"
+    }
+   ]
+  },
+  {
+   "sampleId": "gantt.website",
+   "family": "gantt",
+   "title": "Website launch plan",
+   "description": "Sections, tasks with progress, a critical path, a milestone, a summary bar, finish-to-start dependencies and a today marker.",
+   "canvas": {
+    "w": 780,
+    "h": 360
+   },
+   "editable": [
+    "Change start/duration",
+    "Link dependencies",
+    "Mark tasks critical"
+   ],
+   "kind": "gantt",
+   "start": "2026-01-05",
+   "days": 63,
+   "today": 24,
+   "tasks": [
+    {
+     "type": "section",
+     "name": "Discovery"
+    },
+    {
+     "id": "t1",
+     "name": "Gather requirements",
+     "start": 0,
+     "duration": 7,
+     "progress": 100,
+     "who": "PM"
+    },
+    {
+     "id": "t2",
+     "name": "Wireframes",
+     "start": 7,
+     "duration": 10,
+     "progress": 100,
+     "deps": [
+      "t1"
+     ],
+     "who": "UX"
+    },
+    {
+     "type": "section",
+     "name": "Build"
+    },
+    {
+     "id": "t3",
+     "name": "Backend API",
+     "start": 17,
+     "duration": 21,
+     "progress": 60,
+     "deps": [
+      "t2"
+     ],
+     "critical": true,
+     "who": "Dev"
+    },
+    {
+     "id": "t4",
+     "name": "Frontend",
+     "start": 20,
+     "duration": 24,
+     "progress": 35,
+     "deps": [
+      "t2"
+     ],
+     "who": "Dev"
+    },
+    {
+     "id": "s",
+     "name": "Build phase",
+     "type": "summary",
+     "start": 17,
+     "duration": 27
+    },
+    {
+     "type": "section",
+     "name": "Launch"
+    },
+    {
+     "id": "t5",
+     "name": "QA & fixes",
+     "start": 44,
+     "duration": 10,
+     "progress": 0,
+     "deps": [
+      "t3",
+      "t4"
+     ],
+     "critical": true
+    },
+    {
+     "id": "m",
+     "name": "Go live",
+     "type": "milestone",
+     "start": 56,
+     "deps": [
+      "t5"
+     ]
+    }
+   ]
+  },
+  {
+   "sampleId": "git.feature_flow",
+   "family": "git",
+   "title": "Feature branch and hotfix",
+   "description": "Main with two feature / hotfix branches, a merge commit, a cherry-pick, a revert, a tag and HEAD.",
+   "canvas": {
+    "w": 720,
+    "h": 300
+   },
+   "editable": [
+    "Add commits per branch",
+    "Merge branches",
+    "Add tags"
+   ],
+   "kind": "git",
+   "branches": [
+    {
+     "name": "main"
+    },
+    {
+     "name": "feature/login"
+    },
+    {
+     "name": "hotfix"
+    }
+   ],
+   "commits": [
+    {
+     "id": "c1",
+     "branch": "main",
+     "x": 0,
+     "msg": "init"
+    },
+    {
+     "id": "c2",
+     "branch": "main",
+     "x": 1,
+     "parents": [
+      "c1"
+     ],
+     "msg": "setup",
+     "tag": "v0.1"
+    },
+    {
+     "id": "c3",
+     "branch": "feature/login",
+     "x": 2,
+     "parents": [
+      "c2"
+     ],
+     "msg": "form"
+    },
+    {
+     "id": "c4",
+     "branch": "feature/login",
+     "x": 3,
+     "parents": [
+      "c3"
+     ],
+     "msg": "validate"
+    },
+    {
+     "id": "c5",
+     "branch": "main",
+     "x": 3,
+     "parents": [
+      "c2"
+     ],
+     "msg": "docs"
+    },
+    {
+     "id": "h1",
+     "branch": "hotfix",
+     "x": 4,
+     "parents": [
+      "c5"
+     ],
+     "msg": "fix npe"
+    },
+    {
+     "id": "c6",
+     "branch": "main",
+     "x": 5,
+     "parents": [
+      "c5",
+      "h1"
+     ],
+     "type": "merge",
+     "msg": "merge",
+     "tag": "v0.2"
+    },
+    {
+     "id": "c7",
+     "branch": "feature/login",
+     "x": 5,
+     "parents": [
+      "c4"
+     ],
+     "msg": "tests"
+    },
+    {
+     "id": "cp",
+     "branch": "feature/login",
+     "x": 6,
+     "parents": [
+      "c7"
+     ],
+     "type": "cherry",
+     "msg": "pick 9f3"
+    },
+    {
+     "id": "c8",
+     "branch": "main",
+     "x": 7,
+     "parents": [
+      "c6",
+      "c7"
+     ],
+     "type": "merge",
+     "msg": "merge"
+    },
+    {
+     "id": "rv",
+     "branch": "main",
+     "x": 8,
+     "parents": [
+      "c8"
+     ],
+     "type": "reverse",
+     "msg": "revert"
+    }
+   ],
+   "head": "rv"
+  },
+  {
+   "sampleId": "pkt.tcp_header",
+   "family": "packet",
+   "title": "TCP segment header",
+   "description": "32-bit rows, fields spanning rows, a flags field with per-bit labels, checksum, variable-length options and payload.",
+   "canvas": {
+    "w": 720,
+    "h": 300
+   },
+   "editable": [
+    "Change bit widths",
+    "Add option fields",
+    "Recolour field types"
+   ],
+   "kind": "packet",
+   "bitsPerRow": 32,
+   "fields": [
+    {
+     "name": "Source port",
+     "bits": 16
+    },
+    {
+     "name": "Destination port",
+     "bits": 16
+    },
+    {
+     "name": "Sequence number",
+     "bits": 32
+    },
+    {
+     "name": "Acknowledgement number",
+     "bits": 32
+    },
+    {
+     "name": "Data offset",
+     "bits": 4
+    },
+    {
+     "name": "Rsvd",
+     "bits": 3,
+     "type": "reserved"
+    },
+    {
+     "name": "Flags",
+     "bits": 9,
+     "type": "flags",
+     "flagNames": [
+      "NS",
+      "CWR",
+      "ECE",
+      "URG",
+      "ACK",
+      "PSH",
+      "RST",
+      "SYN",
+      "FIN"
+     ]
+    },
+    {
+     "name": "Window size",
+     "bits": 16
+    },
+    {
+     "name": "Checksum",
+     "bits": 16,
+     "type": "checksum"
+    },
+    {
+     "name": "Urgent pointer",
+     "bits": 16
+    },
+    {
+     "name": "Options (variable)",
+     "bits": 32,
+     "type": "option"
+    },
+    {
+     "name": "Payload",
+     "bits": 32,
+     "type": "payload"
+    }
+   ]
+  },
+  {
+   "sampleId": "pie.market_share",
+   "family": "pie",
+   "title": "Browser market share (donut)",
+   "description": "Donut chart with percentage labels, legend with values and a centre label. Switch donut off for a full pie.",
+   "canvas": {
+    "w": 600,
+    "h": 320
+   },
+   "editable": [
+    "Edit slice values",
+    "Add slices",
+    "Toggle donut"
+   ],
+   "kind": "pie",
+   "chartTitle": "Browser share 2026",
+   "donut": true,
+   "centre": "100%",
+   "slices": [
+    {
+     "label": "Chrome",
+     "value": 64
+    },
+    {
+     "label": "Safari",
+     "value": 19
+    },
+    {
+     "label": "Edge",
+     "value": 6
+    },
+    {
+     "label": "Firefox",
+     "value": 5
+    },
+    {
+     "label": "Other",
+     "value": 6
+    }
+   ]
+  },
+  {
+   "sampleId": "quad.priority",
+   "family": "quadrant",
+   "title": "Feature prioritisation (effort vs impact)",
+   "description": "Four titled quadrants (Q1 top-right … Q4 bottom-right), axis ends and positioned points normalised to 0–1.",
+   "canvas": {
+    "w": 620,
+    "h": 430
+   },
+   "editable": [
+    "Move points (x,y 0–1)",
+    "Rename quadrants",
+    "Add axis titles"
+   ],
+   "kind": "quadrant",
+   "chartTitle": "Feature prioritisation",
+   "quadrants": {
+    "q1": "Quick wins",
+    "q2": "Big bets",
+    "q3": "Fill-ins",
+    "q4": "Money pits"
+   },
+   "xAxis": [
+    "Low effort",
+    "High effort",
+    "Effort →"
+   ],
+   "yAxis": [
+    "Low",
+    "High",
+    "Impact →"
+   ],
+   "points": [
+    {
+     "label": "SSO",
+     "x": 0.2,
+     "y": 0.85,
+     "color": "gr"
+    },
+    {
+     "label": "Dark mode",
+     "x": 0.3,
+     "y": 0.55,
+     "color": "b"
+    },
+    {
+     "label": "AI assistant",
+     "x": 0.82,
+     "y": 0.88,
+     "color": "p"
+    },
+    {
+     "label": "Offline mode",
+     "x": 0.75,
+     "y": 0.35,
+     "color": "o"
+    },
+    {
+     "label": "Tooltips",
+     "x": 0.15,
+     "y": 0.2,
+     "color": "t"
+    },
+    {
+     "label": "Legacy export",
+     "x": 0.85,
+     "y": 0.12,
+     "color": "r"
+    }
+   ]
+  },
+  {
+   "sampleId": "radar.skills",
+   "family": "radar",
+   "title": "Team skills comparison",
+   "description": "Five-spoke radar with concentric rings, two series, legend and category labels.",
+   "canvas": {
+    "w": 560,
+    "h": 380
+   },
+   "editable": [
+    "Edit values per axis",
+    "Add series",
+    "Change max scale"
+   ],
+   "kind": "radar",
+   "chartTitle": "Skills profile",
+   "axes": [
+    "Frontend",
+    "Backend",
+    "DevOps",
+    "Design",
+    "Testing"
+   ],
+   "max": 10,
+   "series": [
+    {
+     "name": "Team A",
+     "values": [
+      9,
+      6,
+      4,
+      7,
+      5
+     ]
+    },
+    {
+     "name": "Team B",
+     "values": [
+      5,
+      9,
+      8,
+      3,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "sampleId": "xy.revenue",
+   "family": "xy",
+   "title": "Revenue vs cost (bar + line)",
+   "description": "Category X axis, bar series and line series sharing the Y axis, legend and axis title.",
+   "canvas": {
+    "w": 640,
+    "h": 340
+   },
+   "editable": [
+    "Edit values",
+    "Add a series",
+    "Switch series type"
+   ],
+   "kind": "xy",
+   "chartTitle": "Quarterly revenue and cost",
+   "categories": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "Q1",
+    "Q2"
+   ],
+   "yMax": 100,
+   "xTitle": "Quarter",
+   "series": [
+    {
+     "name": "Revenue",
+     "type": "bar",
+     "values": [
+      40,
+      55,
+      62,
+      70,
+      78,
+      90
+     ]
+    },
+    {
+     "name": "Cost",
+     "type": "line",
+     "values": [
+      35,
+      38,
+      45,
+      50,
+      52,
+      58
+     ]
+    }
+   ]
+  },
+  {
+   "sampleId": "venn.skills",
+   "family": "venn",
+   "title": "Product / Design / Engineering overlap",
+   "description": "Three translucent sets with region counts; central region = all three.",
+   "canvas": {
+    "w": 560,
+    "h": 420
+   },
+   "editable": [
+    "Rename sets",
+    "Edit region labels",
+    "Add a fourth set"
+   ],
+   "kind": "venn",
+   "chartTitle": "Where roles overlap",
+   "sets": [
+    {
+     "label": "Product"
+    },
+    {
+     "label": "Design"
+    },
+    {
+     "label": "Engineering"
+    }
+   ],
+   "regions": {
+    "A": "Roadmap\nMetrics",
+    "B": "Visual\nsystems",
+    "C": "Code\nreviews",
+    "AB": "User\nresearch",
+    "AC": "Feasibility",
+    "BC": "Prototyping",
+    "ABC": "Shipping\nfeatures"
+   }
+  },
+  {
+   "sampleId": "snk.energy",
+   "family": "sankey",
+   "title": "Household energy flows",
+   "description": "Three-level flow: sources → uses → outcome, link widths proportional to values.",
+   "canvas": {
+    "w": 700,
+    "h": 360
+   },
+   "editable": [
+    "Edit link values",
+    "Add nodes/links",
+    "Recolour by source"
+   ],
+   "kind": "sankey",
+   "chartTitle": "Energy flow (kWh)",
+   "nodes": [
+    "Grid",
+    "Solar",
+    "Heating",
+    "Appliances",
+    "EV charging",
+    "Useful",
+    "Loss"
+   ],
+   "links": [
+    {
+     "source": "Grid",
+     "target": "Heating",
+     "value": 40
+    },
+    {
+     "source": "Grid",
+     "target": "Appliances",
+     "value": 20
+    },
+    {
+     "source": "Grid",
+     "target": "EV charging",
+     "value": 15
+    },
+    {
+     "source": "Solar",
+     "target": "Appliances",
+     "value": 10
+    },
+    {
+     "source": "Solar",
+     "target": "EV charging",
+     "value": 15
+    },
+    {
+     "source": "Heating",
+     "target": "Useful",
+     "value": 32
+    },
+    {
+     "source": "Heating",
+     "target": "Loss",
+     "value": 8
+    },
+    {
+     "source": "Appliances",
+     "target": "Useful",
+     "value": 24
+    },
+    {
+     "source": "Appliances",
+     "target": "Loss",
+     "value": 6
+    },
+    {
+     "source": "EV charging",
+     "target": "Useful",
+     "value": 26
+    },
+    {
+     "source": "EV charging",
+     "target": "Loss",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "sampleId": "tmap.budget",
+   "family": "treemap",
+   "title": "Company budget treemap",
+   "description": "Two-level hierarchy; area is proportional to value, group headers show percentage share.",
+   "canvas": {
+    "w": 640,
+    "h": 380
+   },
+   "editable": [
+    "Edit leaf values",
+    "Add groups",
+    "Colour by group"
+   ],
+   "kind": "treemap",
+   "chartTitle": "Annual budget",
+   "tree": {
+    "name": "Budget",
+    "children": [
+     {
+      "name": "Engineering",
+      "children": [
+       {
+        "name": "Salaries",
+        "value": 420
+       },
+       {
+        "name": "Cloud",
+        "value": 120
+       },
+       {
+        "name": "Tools",
+        "value": 40
+       }
+      ]
+     },
+     {
+      "name": "Sales",
+      "children": [
+       {
+        "name": "Salaries",
+        "value": 240
+       },
+       {
+        "name": "Travel",
+        "value": 60
+       },
+       {
+        "name": "Events",
+        "value": 50
+       }
+      ]
+     },
+     {
+      "name": "Operations",
+      "children": [
+       {
+        "name": "Office",
+        "value": 110
+       },
+       {
+        "name": "Legal",
+        "value": 50
+       }
+      ]
+     },
+     {
+      "name": "Support",
+      "children": [
+       {
+        "name": "Salaries",
+        "value": 130
+       },
+       {
+        "name": "Tools",
+        "value": 30
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "sampleId": "ish.late_delivery",
+   "family": "ishikawa",
+   "title": "Late deliveries (fishbone)",
+   "description": "Effect at the head, four categories (alternating above and below), causes with sub-causes and a root-cause star.",
+   "canvas": {
+    "w": 760,
+    "h": 400
+   },
+   "editable": [
+    "Add causes to a category",
+    "Mark root cause",
+    "Switch preset (6M, 4P, 8P)"
+   ],
+   "kind": "fishbone",
+   "effect": "Late\ndeliveries",
+   "categories": [
+    {
+     "name": "Method",
+     "causes": [
+      {
+       "text": "No routing plan",
+       "root": true
+      },
+      {
+       "text": "Manual dispatch",
+       "sub": [
+        "Phone calls"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Machine",
+     "causes": [
+      {
+       "text": "Old vans",
+       "sub": [
+        "Breakdowns"
+       ]
+      },
+      {
+       "text": "No GPS"
+      }
+     ]
+    },
+    {
+     "name": "People",
+     "causes": [
+      {
+       "text": "Short staffed"
+      },
+      {
+       "text": "Little training"
+      }
+     ]
+    },
+    {
+     "name": "Material",
+     "causes": [
+      {
+       "text": "Wrong labels"
+      },
+      {
+       "text": "Late stock"
+      }
+     ]
+    },
+    {
+     "name": "Environment",
+     "causes": [
+      {
+       "text": "Traffic"
+      },
+      {
+       "text": "Weather"
+      }
+     ]
+    },
+    {
+     "name": "Measurement",
+     "causes": [
+      {
+       "text": "No KPIs"
+      },
+      {
+       "text": "Late reports"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "sampleId": "rr.abnf_number",
+   "family": "railroad_abnf",
+   "title": "ABNF: number literal",
+   "description": "Terminals are pills, nonterminals rectangles; optional, choice, repetition shown as bypass / stacked / loop-back rails.",
+   "canvas": {
+    "w": 761,
+    "h": 300
+   },
+   "editable": [
+    "Edit rule expression",
+    "Add rules",
+    "Edit terminal text"
+   ],
+   "kind": "railroad",
+   "source": "number = [ \"-\" ] int [ \".\" 1*DIGIT ] [ (\"e\" / \"E\") [ \"+\" / \"-\" ] 1*DIGIT ]\nint    = \"0\" / nonzero *DIGIT",
+   "rules": [
+    {
+     "name": "number",
+     "expr": {
+      "t": "seq",
+      "items": [
+       {
+        "t": "opt",
+        "item": {
+         "t": "term",
+         "text": "\"-\""
+        }
+       },
+       {
+        "t": "nt",
+        "text": "int"
+       },
+       {
+        "t": "opt",
+        "item": {
+         "t": "seq",
+         "items": [
+          {
+           "t": "term",
+           "text": "\".\""
+          },
+          {
+           "t": "plus",
+           "item": {
+            "t": "nt",
+            "text": "digit"
+           },
+           "sep": null
+          }
+         ]
+        }
+       },
+       {
+        "t": "opt",
+        "item": {
+         "t": "seq",
+         "items": [
+          {
+           "t": "choice",
+           "items": [
+            {
+             "t": "term",
+             "text": "\"e\""
+            },
+            {
+             "t": "term",
+             "text": "\"E\""
+            }
+           ]
+          },
+          {
+           "t": "opt",
+           "item": {
+            "t": "choice",
+            "items": [
+             {
+              "t": "term",
+              "text": "\"+\""
+             },
+             {
+              "t": "term",
+              "text": "\"-\""
+             }
+            ]
+           }
+          },
+          {
+           "t": "plus",
+           "item": {
+            "t": "nt",
+            "text": "digit"
+           },
+           "sep": null
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": "int",
+     "expr": {
+      "t": "choice",
+      "items": [
+       {
+        "t": "term",
+        "text": "\"0\""
+       },
+       {
+        "t": "seq",
+        "items": [
+         {
+          "t": "nt",
+          "text": "nonzero"
+         },
+         {
+          "t": "star",
+          "item": {
+           "t": "nt",
+           "text": "digit"
+          },
+          "sep": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "sampleId": "rr.ebnf_number",
+   "family": "railroad_ebnf",
+   "title": "EBNF: number literal",
+   "description": "Same grammar in EBNF: [ ] optional, { } repetition, | choice, ( ) grouping.",
+   "canvas": {
+    "w": 761,
+    "h": 300
+   },
+   "editable": [
+    "Edit rule expression",
+    "Add rules"
+   ],
+   "kind": "railroad",
+   "source": "number = [ \"-\" ] , int , [ \".\" , digit , { digit } ] , [ ( \"e\" | \"E\" ) , [ \"+\" | \"-\" ] , digit , { digit } ] ;\nint = \"0\" | nonzero , { digit } ;",
+   "rules": [
+    {
+     "name": "number",
+     "expr": {
+      "t": "seq",
+      "items": [
+       {
+        "t": "opt",
+        "item": {
+         "t": "term",
+         "text": "\"-\""
+        }
+       },
+       {
+        "t": "nt",
+        "text": "int"
+       },
+       {
+        "t": "opt",
+        "item": {
+         "t": "seq",
+         "items": [
+          {
+           "t": "term",
+           "text": "\".\""
+          },
+          {
+           "t": "plus",
+           "item": {
+            "t": "nt",
+            "text": "digit"
+           },
+           "sep": null
+          }
+         ]
+        }
+       },
+       {
+        "t": "opt",
+        "item": {
+         "t": "seq",
+         "items": [
+          {
+           "t": "choice",
+           "items": [
+            {
+             "t": "term",
+             "text": "\"e\""
+            },
+            {
+             "t": "term",
+             "text": "\"E\""
+            }
+           ]
+          },
+          {
+           "t": "opt",
+           "item": {
+            "t": "choice",
+            "items": [
+             {
+              "t": "term",
+              "text": "\"+\""
+             },
+             {
+              "t": "term",
+              "text": "\"-\""
+             }
+            ]
+           }
+          },
+          {
+           "t": "plus",
+           "item": {
+            "t": "nt",
+            "text": "digit"
+           },
+           "sep": null
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": "int",
+     "expr": {
+      "t": "choice",
+      "items": [
+       {
+        "t": "term",
+        "text": "\"0\""
+       },
+       {
+        "t": "seq",
+        "items": [
+         {
+          "t": "nt",
+          "text": "nonzero"
+         },
+         {
+          "t": "star",
+          "item": {
+           "t": "nt",
+           "text": "digit"
+          },
+          "sep": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "sampleId": "rr.ir_expression",
+   "family": "railroad_ir",
+   "title": "IR: arithmetic expression",
+   "description": "Intermediate-representation constructors (sequence, choice, optional, zeroOrMore, oneOrMore) with a separator on a loop.",
+   "canvas": {
+    "w": 420,
+    "h": 464
+   },
+   "editable": [
+    "Edit constructor tree",
+    "Add rules"
+   ],
+   "kind": "railroad",
+   "source": "expression = sequence(nonterminal(\"term\"), zeroOrMore(sequence(choice(terminal(\"+\"), terminal(\"-\")), nonterminal(\"term\"))))\nterm = sequence(nonterminal(\"factor\"), zeroOrMore(sequence(choice(terminal(\"*\"), terminal(\"/\")), nonterminal(\"factor\"))))\nfactor = choice(nonterminal(\"number\"), sequence(terminal(\"(\"), nonterminal(\"expression\"), terminal(\")\")))",
+   "rules": [
+    {
+     "name": "expression",
+     "expr": {
+      "t": "seq",
+      "items": [
+       {
+        "t": "nt",
+        "text": "term"
+       },
+       {
+        "t": "star",
+        "item": {
+         "t": "seq",
+         "items": [
+          {
+           "t": "choice",
+           "items": [
+            {
+             "t": "term",
+             "text": "\"+\""
+            },
+            {
+             "t": "term",
+             "text": "\"-\""
+            }
+           ]
+          },
+          {
+           "t": "nt",
+           "text": "term"
+          }
+         ]
+        },
+        "sep": null
+       }
+      ]
+     }
+    },
+    {
+     "name": "term",
+     "expr": {
+      "t": "seq",
+      "items": [
+       {
+        "t": "nt",
+        "text": "factor"
+       },
+       {
+        "t": "star",
+        "item": {
+         "t": "seq",
+         "items": [
+          {
+           "t": "choice",
+           "items": [
+            {
+             "t": "term",
+             "text": "\"*\""
+            },
+            {
+             "t": "term",
+             "text": "\"/\""
+            }
+           ]
+          },
+          {
+           "t": "nt",
+           "text": "factor"
+          }
+         ]
+        },
+        "sep": null
+       }
+      ]
+     }
+    },
+    {
+     "name": "factor",
+     "expr": {
+      "t": "choice",
+      "items": [
+       {
+        "t": "nt",
+        "text": "number"
+       },
+       {
+        "t": "seq",
+        "items": [
+         {
+          "t": "term",
+          "text": "\"(\""
+         },
+         {
+          "t": "nt",
+          "text": "expression"
+         },
+         {
+          "t": "term",
+          "text": "\")\""
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "sampleId": "rr.peg_identifier",
+   "family": "railroad_peg",
+   "title": "PEG: identifier and call",
+   "description": "PEG ordered choice (first match wins) and predicates: !-prefixed negative lookahead is drawn as a tagged group.",
+   "canvas": {
+    "w": 542,
+    "h": 389
+   },
+   "editable": [
+    "Edit parsing expression",
+    "Add predicates"
+   ],
+   "kind": "railroad",
+   "source": "identifier <- !keyword [a-zA-Z_] [a-zA-Z0-9_]*\ncall       <- identifier \"(\" (expr (\",\" expr)*)? \")\"\nkeyword    <- \"if\" / \"while\" / \"return\"",
+   "rules": [
+    {
+     "name": "identifier",
+     "expr": {
+      "t": "seq",
+      "items": [
+       {
+        "t": "special",
+        "text": "! keyword"
+       },
+       {
+        "t": "term",
+        "text": "[a-zA-Z_]"
+       },
+       {
+        "t": "star",
+        "item": {
+         "t": "term",
+         "text": "[a-zA-Z0-9_]"
+        },
+        "sep": null
+       }
+      ]
+     }
+    },
+    {
+     "name": "call",
+     "expr": {
+      "t": "seq",
+      "items": [
+       {
+        "t": "nt",
+        "text": "identifier"
+       },
+       {
+        "t": "term",
+        "text": "\"(\""
+       },
+       {
+        "t": "opt",
+        "item": {
+         "t": "seq",
+         "items": [
+          {
+           "t": "nt",
+           "text": "expr"
+          },
+          {
+           "t": "star",
+           "item": {
+            "t": "seq",
+            "items": [
+             {
+              "t": "term",
+              "text": "\",\""
+             },
+             {
+              "t": "nt",
+              "text": "expr"
+             }
+            ]
+           },
+           "sep": null
+          }
+         ]
+        }
+       },
+       {
+        "t": "term",
+        "text": "\")\""
+       }
+      ]
+     }
+    },
+    {
+     "name": "keyword",
+     "expr": {
+      "t": "choice",
+      "items": [
+       {
+        "t": "term",
+        "text": "\"if\""
+       },
+       {
+        "t": "term",
+        "text": "\"while\""
+       },
+       {
+        "t": "term",
+        "text": "\"return\""
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

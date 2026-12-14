@@ -1,7 +1,14 @@
-import { Canvas, Circle, FabricObject, Point, Polyline, Textbox, util } from 'fabric'
+import { Canvas, Circle, FabricObject, Group, Point, Polyline, Textbox, util } from 'fabric'
+import { getCanvasAccent } from '@/components/playground/shared/mode-accent'
 import type { ConnectionPoint, ConnectorLine } from '../add-shapes'
 import { isCropFrame, isExportExcluded } from '../export-utils'
-import { getFlowchartShape, isFlowchartNode } from '../flowchart-node'
+import {
+  getFlowchartLabels,
+  getFlowchartShape,
+  isFlowchartNode,
+  type FlowchartNode,
+} from '../flowchart-node'
+import type { PlaceholderTextbox } from '../text-placeholder'
 import { ensureObjectId } from '../object-utils'
 
 export type XY = { x: number; y: number }
@@ -21,7 +28,13 @@ export const DEFAULT_SNAP_DISTANCE = 20
 export const PORT_RADIUS = 6
 /** Push ports outward so they clear the shape edge + selection chrome. */
 export const PORT_OUTSET = 10
-export const PORT_COLOR = '#0D99FF'
+
+/** Soft design-system default; prefer getPortColor() when painting live chrome. */
+export const PORT_COLOR = '#2563eb'
+
+export function getPortColor() {
+  return getCanvasAccent()
+}
 
 export const PORT_DIRECTIONS: Record<PortType, XY> = {
   top: { x: 0, y: -1 },
@@ -66,7 +79,17 @@ export const isConnectableObject = (object: FabricObject | null | undefined): bo
   if (object instanceof Textbox) return false
   if (isCropFrame(object)) return false
 
+  const tagged = object as FabricObject & {
+    umlClassNode?: boolean
+    umlClassPart?: boolean
+  }
+  // Authored UML internals are never connector hosts — only the root.
+  if (tagged.umlClassPart && !tagged.umlClassNode) return false
+
   if (isFlowchartNode(object)) return true
+  // Design-frame diagram roots (e.g. UML class) stamp flowchartNode without being a Group.
+  if ((object as FabricObject & { flowchartNode?: boolean }).flowchartNode) return true
+  if (tagged.umlClassNode) return true
 
   const kind = (object as FabricObject & { shapeKind?: string }).shapeKind
   if (
@@ -105,9 +128,56 @@ const outsetPortsFromCenter = (ports: PortMap, center: XY, distance: number): Po
 /** The visible shape of an object (flowchart groups use the shape child). */
 export const getVisibleShape = (object: FabricObject): FabricObject => {
   if (isFlowchartNode(object)) {
+    const node = object as FabricObject & {
+      compoundNode?: boolean
+      actorNode?: boolean
+      umlClassNode?: boolean
+    }
+    // Multi-part nodes (actors, frames, swimlanes, UML shells, …): ports must
+    // use the full bounds. getFlowchartShape() only returns the first non-text
+    // child of a Group (e.g. the actor head circle).
+    if (
+      node.compoundNode ||
+      node.actorNode ||
+      node.umlClassNode ||
+      !(object instanceof Group)
+    ) {
+      return object
+    }
     return getFlowchartShape(object) ?? object
   }
   return object
+}
+
+/**
+ * World-Y of the lowest visible below-caption edge, or null when the caption
+ * is hidden/empty (glyph-only ports stay on the shape).
+ */
+function belowCaptionBottomY(node: FlowchartNode): number | null {
+  if ((node.labelPlacement ?? 'inside') !== 'below') return null
+  const labels = getFlowchartLabels(node)
+  let maxY: number | null = null
+  for (const label of labels) {
+    if (label.visible === false) continue
+    const host = label as PlaceholderTextbox
+    const text = (label.text ?? '').trim()
+    if (!text && !host.isPlaceholder && !label.isEditing) continue
+    label.setCoords()
+    const matrix = label.calcTransformMatrix()
+    const w = label.width ?? 0
+    const h = label.height ?? 0
+    // Local point at the bottom-center, accounting for origin.
+    let lx = 0
+    let ly = 0
+    if (label.originX === 'left') lx = w / 2
+    else if (label.originX === 'right') lx = -w / 2
+    if (label.originY === 'top') ly = h
+    else if (label.originY === 'center') ly = h / 2
+    else ly = 0
+    const world = util.transformPoint(new Point(lx, ly), matrix)
+    if (maxY == null || world.y > maxY) maxY = world.y
+  }
+  return maxY
 }
 
 export const getObjectPorts = (object: FabricObject): PortMap | null => {
@@ -170,12 +240,25 @@ export const getObjectPorts = (object: FabricObject): PortMap | null => {
       const world = util.transformPoint(new Point(p.x, p.y), matrix)
       vertices.push({ x: world.x, y: world.y })
     }
-  } else {
-    return outsetPortsFromCenter(aabbPorts, center, outset)
   }
 
+  const applyBelowCaption = (ports: PortMap): PortMap => {
+    if (!isFlowchartNode(object)) return ports
+    const captionY = belowCaptionBottomY(object)
+    if (captionY == null) return ports
+    // Keep top/left/right on the glyph; only drop the bottom port under text.
+    if (captionY > ports.bottom.y - 0.5) {
+      return {
+        ...ports,
+        bottom: { x: ports.bottom.x, y: captionY + PORT_OUTSET },
+      }
+    }
+    return ports
+  }
+
+  // Circles / ellipses / rects: AABB midpoints are the silhouette.
   if (vertices.length < 3) {
-    return outsetPortsFromCenter(aabbPorts, center, outset)
+    return applyBelowCaption(outsetPortsFromCenter(aabbPorts, center, outset))
   }
 
   const ports = { ...aabbPorts }
@@ -205,7 +288,7 @@ export const getObjectPorts = (object: FabricObject): PortMap | null => {
     }
   }
 
-  return outsetPortsFromCenter(ports, center, outset)
+  return applyBelowCaption(outsetPortsFromCenter(ports, center, outset))
 }
 
 /** Axis-aligned world bounds of an object's visible shape. */

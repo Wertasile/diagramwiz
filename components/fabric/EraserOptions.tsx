@@ -26,8 +26,8 @@ export default function EraserOptions({
     <div
       role="group"
       aria-label="Eraser options"
-      className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 border-[3px] border-black px-3 py-2 text-sm shadow-md"
-      style={{background: `color-mix(in oklch, var(--muted) 35%, transparent)`}}
+      className="fiGlass fixed left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 px-3 py-2 text-sm"
+      style={{ bottom: 'var(--fi-secondary-toolbar-offset)' }}
     >
       <div className="flex items-center gap-2">
         <Label htmlFor="eraser-size">Size</Label>

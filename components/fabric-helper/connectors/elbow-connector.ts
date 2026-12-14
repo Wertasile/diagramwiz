@@ -23,15 +23,41 @@ import {
   type Rect,
   type Side,
 } from './router'
+import { getActiveGridSize, isGridSnapEnabled, snapRouteInteriorToGrid } from '../grid-snap'
 
 const CORNER_RADIUS = 8
 const HEAD_SIZE = 10
-/** Snap a dragged segment onto a neighbour when within this many px. */
-const SEGMENT_SNAP = 8
+/** Snap a dragged segment onto a neighbour when within this many px (falls back to grid size). */
+export const SEGMENT_SNAP = 8
+
+const segmentSnapTolerance = () =>
+  isGridSnapEnabled() ? Math.max(SEGMENT_SNAP, getActiveGridSize()) : SEGMENT_SNAP
 const EPS = 0.5
 
 export type RouteType = 'elbow' | 'curve' | 'straight'
-export type HeadKind = 'none' | 'arrow' | 'triangle' | 'triangleOpen' | 'circle' | 'diamond'
+/** Spec §2.2 end markers (+ legacy aliases arrow/triangle/…). */
+export type HeadKind =
+  | 'none'
+  | 'arrow' // legacy open V
+  | 'open'
+  | 'filled'
+  | 'triangle' // legacy filled triangle
+  | 'triangleOpen' // legacy hollow triangle
+  | 'hollow_triangle'
+  | 'circle'
+  | 'diamond' // legacy filled-ish diamond
+  | 'hollow_diamond'
+  | 'filled_diamond'
+  | 'circle_plus'
+  | 'crow_one'
+  | 'crow_many'
+  | 'crow_zero'
+  | 'cross'
+  | 'dot'
+  | 'cf_one'
+  | 'cf_zero_one'
+  | 'cf_one_many'
+  | 'cf_zero_many'
 export type EndpointIndex = 0 | 1
 export type SnapTarget = { objectId: string; type: PortType } | null
 
@@ -39,6 +65,8 @@ export type SnapTarget = { objectId: string; type: PortType } | null
 export type ElbowHooks = {
   onEndpointDrag?: (connector: ElbowConnector, endpoint: EndpointIndex, world: XY) => SnapTarget
   onEndpointDrop?: (connector: ElbowConnector, endpoint: EndpointIndex) => void
+  /** Keep a mid-line label glued to the route after reroute. */
+  onAfterReroute?: (connector: ElbowConnector) => void
 }
 
 export const elbowHooks: ElbowHooks = {}
@@ -165,7 +193,7 @@ const moveSegment = (pts: XY[], i: number, v: number) => {
   return { points: out, index }
 }
 
-/** Snap `v` onto a neighbouring parallel segment's axis if within SEGMENT_SNAP. */
+/** Snap `v` onto a neighbouring parallel segment's axis if within segment snap tolerance. */
 const snapSegmentValue = (pts: XY[], i: number, v: number): number => {
   const horiz = isHorizontal(pts[i], pts[i + 1])
   const axisOf = (a: XY, b: XY) => (horiz ? (a.y + b.y) / 2 : (a.x + b.x) / 2)
@@ -177,7 +205,7 @@ const snapSegmentValue = (pts: XY[], i: number, v: number): number => {
     if (horiz ? isHorizontal(a, b) : isVertical(a, b)) candidates.push(axisOf(a, b))
   }
   let best = v
-  let bestD = SEGMENT_SNAP
+  let bestD = segmentSnapTolerance()
   for (const c of candidates) {
     const d = Math.abs(c - v)
     if (d < bestD) {
@@ -185,11 +213,67 @@ const snapSegmentValue = (pts: XY[], i: number, v: number): number => {
       best = Math.round(c)
     }
   }
+  if (isGridSnapEnabled()) best = Math.round(best / getActiveGridSize()) * getActiveGridSize()
   return best
+}
+
+/**
+ * Align nearly-parallel middle segments the same way segment-drag snapping does.
+ * Used when attached shapes move so jogs collapse once they are within SEGMENT_SNAP.
+ */
+const applyParallelSegmentSnap = (pts: XY[]): XY[] => {
+  let result = pts.map((p) => ({ ...p }))
+  for (let pass = 0; pass < 3; pass++) {
+    let changed = false
+    for (let i = 1; i <= result.length - 3; i++) {
+      const a = result[i]
+      const b = result[i + 1]
+      if (!isAxisAligned(a, b)) continue
+      const raw = Math.round(isHorizontal(a, b) ? (a.y + b.y) / 2 : (a.x + b.x) / 2)
+      const v = snapSegmentValue(result, i, raw)
+      if (v === raw) continue
+      const moved = moveSegment(result, i, v)
+      result = moved.points
+      changed = true
+      break
+    }
+    if (!changed) break
+  }
+  return result
 }
 
 const drawHead = (ctx: CanvasRenderingContext2D, tip: XY, angle: number, kind: HeadKind) => {
   if (kind === 'none') return
+  // Crow's-foot composites: draw stacked markers from tip inward.
+  if (kind === 'cf_one') {
+    drawHead(ctx, tip, angle, 'crow_one')
+    const ux = Math.cos(angle)
+    const uy = Math.sin(angle)
+    drawHead(ctx, { x: tip.x - ux * (HEAD_SIZE * 0.7), y: tip.y - uy * (HEAD_SIZE * 0.7) }, angle, 'crow_one')
+    return
+  }
+  if (kind === 'cf_zero_one') {
+    drawHead(ctx, tip, angle, 'crow_zero')
+    const ux = Math.cos(angle)
+    const uy = Math.sin(angle)
+    drawHead(ctx, { x: tip.x - ux * (HEAD_SIZE * 0.9), y: tip.y - uy * (HEAD_SIZE * 0.9) }, angle, 'crow_one')
+    return
+  }
+  if (kind === 'cf_one_many') {
+    drawHead(ctx, tip, angle, 'crow_many')
+    const ux = Math.cos(angle)
+    const uy = Math.sin(angle)
+    drawHead(ctx, { x: tip.x - ux * (HEAD_SIZE * 1.1), y: tip.y - uy * (HEAD_SIZE * 1.1) }, angle, 'crow_one')
+    return
+  }
+  if (kind === 'cf_zero_many') {
+    drawHead(ctx, tip, angle, 'crow_many')
+    const ux = Math.cos(angle)
+    const uy = Math.sin(angle)
+    drawHead(ctx, { x: tip.x - ux * (HEAD_SIZE * 1.15), y: tip.y - uy * (HEAD_SIZE * 1.15) }, angle, 'crow_zero')
+    return
+  }
+
   const ux = Math.cos(angle)
   const uy = Math.sin(angle)
   const S = HEAD_SIZE
@@ -197,25 +281,76 @@ const drawHead = (ctx: CanvasRenderingContext2D, tip: XY, angle: number, kind: H
     x: tip.x - ux * d - uy * w,
     y: tip.y - uy * d + ux * w,
   })
+  const resolved =
+    kind === 'arrow' || kind === 'open'
+      ? 'open'
+      : kind === 'triangle' || kind === 'filled'
+        ? 'filled'
+        : kind === 'triangleOpen' || kind === 'hollow_triangle'
+          ? 'hollow_triangle'
+          : kind === 'diamond' || kind === 'filled_diamond'
+            ? 'filled_diamond'
+            : kind
+
   ctx.beginPath()
-  if (kind === 'arrow') {
+  if (resolved === 'open') {
     const a = back(S, S * 0.55)
     const b = back(S, -S * 0.55)
     ctx.moveTo(a.x, a.y)
     ctx.lineTo(tip.x, tip.y)
     ctx.lineTo(b.x, b.y)
-  } else if (kind === 'triangle' || kind === 'triangleOpen') {
+    ctx.stroke()
+    return
+  }
+  if (resolved === 'filled' || resolved === 'hollow_triangle') {
     const a = back(S, S * 0.5)
     const b = back(S, -S * 0.5)
     ctx.moveTo(tip.x, tip.y)
     ctx.lineTo(a.x, a.y)
     ctx.lineTo(b.x, b.y)
     ctx.closePath()
-    if (kind === 'triangle') ctx.fill()
-  } else if (kind === 'circle') {
+    if (resolved === 'filled') {
+      ctx.fill()
+    } else {
+      const prev = ctx.fillStyle
+      ctx.fillStyle = '#ffffff'
+      ctx.fill()
+      ctx.fillStyle = prev
+    }
+    ctx.stroke()
+    return
+  }
+  if (resolved === 'circle' || resolved === 'crow_zero' || resolved === 'dot') {
     const c = back(S * 0.45, 0)
+    const rad = resolved === 'dot' ? S * 0.28 : S * 0.45
+    ctx.arc(c.x, c.y, rad, 0, Math.PI * 2)
+    if (resolved === 'dot') ctx.fill()
+    else {
+      const prev = ctx.fillStyle
+      ctx.fillStyle = '#ffffff'
+      ctx.fill()
+      ctx.fillStyle = prev
+    }
+    ctx.stroke()
+    return
+  }
+  if (resolved === 'circle_plus') {
+    const c = back(S * 0.5, 0)
     ctx.arc(c.x, c.y, S * 0.45, 0, Math.PI * 2)
-  } else if (kind === 'diamond') {
+    const prev = ctx.fillStyle
+    ctx.fillStyle = '#ffffff'
+    ctx.fill()
+    ctx.fillStyle = prev
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(c.x - S * 0.25, c.y)
+    ctx.lineTo(c.x + S * 0.25, c.y)
+    ctx.moveTo(c.x, c.y - S * 0.25)
+    ctx.lineTo(c.x, c.y + S * 0.25)
+    ctx.stroke()
+    return
+  }
+  if (resolved === 'hollow_diamond' || resolved === 'filled_diamond') {
     const a = back(S * 0.5, S * 0.4)
     const b = back(S, 0)
     const c = back(S * 0.5, -S * 0.4)
@@ -224,8 +359,49 @@ const drawHead = (ctx: CanvasRenderingContext2D, tip: XY, angle: number, kind: H
     ctx.lineTo(b.x, b.y)
     ctx.lineTo(c.x, c.y)
     ctx.closePath()
+    if (resolved === 'filled_diamond') ctx.fill()
+    else {
+      const prev = ctx.fillStyle
+      ctx.fillStyle = '#ffffff'
+      ctx.fill()
+      ctx.fillStyle = prev
+    }
+    ctx.stroke()
+    return
   }
-  ctx.stroke()
+  if (resolved === 'crow_one') {
+    const a = back(0, S * 0.55)
+    const b = back(0, -S * 0.55)
+    ctx.moveTo(a.x, a.y)
+    ctx.lineTo(b.x, b.y)
+    ctx.stroke()
+    return
+  }
+  if (resolved === 'crow_many') {
+    const base = back(S * 0.15, 0)
+    const a = back(S, S * 0.55)
+    const b = back(S, 0)
+    const c = back(S, -S * 0.55)
+    ctx.moveTo(base.x, base.y)
+    ctx.lineTo(a.x, a.y)
+    ctx.moveTo(base.x, base.y)
+    ctx.lineTo(b.x, b.y)
+    ctx.moveTo(base.x, base.y)
+    ctx.lineTo(c.x, c.y)
+    ctx.stroke()
+    return
+  }
+  if (resolved === 'cross') {
+    const a = back(S * 0.7, S * 0.55)
+    const b = back(S * 0.7, -S * 0.55)
+    const c = back(S * 0.1, S * 0.55)
+    const d = back(S * 0.1, -S * 0.55)
+    ctx.moveTo(a.x, a.y)
+    ctx.lineTo(d.x, d.y)
+    ctx.moveTo(c.x, c.y)
+    ctx.lineTo(b.x, b.y)
+    ctx.stroke()
+  }
 }
 
 // -------------------------------------------------------------------- class
@@ -244,6 +420,11 @@ export class ElbowConnector extends Polyline {
   declare waypoints: XY[]
   /** Curve handle offset from the chord midpoint. */
   declare curveBend: { dx: number; dy: number }
+  /** Linked mid-line Textbox objectId (see connector-label.ts). */
+  declare labelObjectId?: string | null
+  /** Linked start-end Textbox objectIds (see connector-label.ts). */
+  declare startLabelObjectId?: string | null
+  declare endLabelObjectId?: string | null
   /** Runtime only: hover highlight and segment-drag bookkeeping. */
   declare __hovered?: boolean
   declare dragSeg?: { orig: number; cur: number }
@@ -363,9 +544,16 @@ export class ElbowConnector extends Polyline {
     return forceStubsAndSimplify(route, a.side, b.side)
   }
 
+  /** After auto/user routing, snap nearly-straight jogs then re-simplify (shape-move path). */
+  private finalizeElbowPath(pts: XY[], a: ResolvedEnd, b: ResolvedEnd, trust: boolean): XY[] {
+    if (trust) return snapRouteInteriorToGrid(pts)
+    const snapped = snapRouteInteriorToGrid(applyParallelSegmentSnap(pts))
+    return forceStubsAndSimplify(snapped, a.side, b.side)
+  }
+
   private elbowRoute(canvas: Canvas, a: ResolvedEnd, b: ResolvedEnd, trust: boolean): XY[] {
     const obstacles = this.collectObstacles(canvas, [a, b])
-    const auto = this.autoElbow(a, b, obstacles)
+    const auto = this.finalizeElbowPath(this.autoElbow(a, b, obstacles), a, b, trust)
 
     if (this.waypoints.length > 0) {
       const path = forceStubsAndSimplify(
@@ -383,15 +571,17 @@ export class ElbowConnector extends Polyline {
       if (!blocked) {
         if (trust) return path
 
+        const finalized = this.finalizeElbowPath(path, a, b, trust)
+
         // Object moved: only drop user bends when the rebuilt path itself went straight
         // (or matches auto). Keep deliberate Z jogs while objects stay aligned.
-        if (path.length <= 4 || pathsMatch(path, auto)) {
+        if (finalized.length <= 4 || pathsMatch(finalized, auto)) {
           this.waypoints = []
           return auto
         }
         // Stubs are indices 1 and n-2 — only persist the true middle.
-        this.waypoints = path.slice(2, -2)
-        return path
+        this.waypoints = finalized.slice(2, -2)
+        return finalized
       }
       this.waypoints = []
     }
@@ -423,6 +613,7 @@ export class ElbowConnector extends Polyline {
 
     this.setWorldPoints(route)
     if (options.rebuild !== false) this.rebuildControls()
+    elbowHooks.onAfterReroute?.(this)
   }
 
   rebuildControls() {
@@ -694,6 +885,21 @@ classRegistry.setClass(ElbowConnector, 'ElbowConnector')
 classRegistry.setClass(ElbowConnector, 'elbowconnector')
 
 /** Create an elbow connector from `start` to `end` with no attachments. */
+/** Next connector created picks up this DiagramWiz edge style (from Insert → Connectors). */
+let pendingEdgeStyle: {
+  startHead: HeadKind
+  endHead: HeadKind
+  dash: number[] | null
+} | null = null
+
+export const setPendingEdgeStyle = (
+  style: { startHead: HeadKind; endHead: HeadKind; dash: number[] | null } | null,
+) => {
+  pendingEdgeStyle = style
+}
+
+export const getPendingEdgeStyle = () => pendingEdgeStyle
+
 export const createElbowConnector = (
   canvas: Canvas,
   start: XY,
@@ -707,6 +913,13 @@ export const createElbowConnector = (
     ],
     { endpointConnections: attachments } as never
   )
+  if (pendingEdgeStyle) {
+    connector.startHead = pendingEdgeStyle.startHead
+    connector.endHead = pendingEdgeStyle.endHead
+    if (pendingEdgeStyle.dash) connector.set('strokeDashArray', pendingEdgeStyle.dash)
+    else connector.set('strokeDashArray', null)
+    pendingEdgeStyle = null
+  }
   connector.reroute(canvas)
   return connector
 }

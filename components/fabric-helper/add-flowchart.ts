@@ -1,312 +1,134 @@
+/**
+ * Flowchart insert API.
+ *
+ * Thin, categorised surface over `diagram-node-library.ts`. Keeps the existing
+ * `FLOWCHART_ADDERS` / `isFlowchartId` contract used by the Shapes sidebar,
+ * cursor placement, and connector quick-add. Every symbol goes through
+ * `createFlowchartNode`, so nodes stay `flowchartNode`-tagged and connectable.
+ */
+
+import type { Canvas } from 'fabric'
+import type { ShapeOptions } from './object-utils'
 import {
-  Canvas,
-  Circle,
-  Path,
-  Polygon,
-  Rect,
-} from 'fabric'
-import { addObjectToCanvas, DEFAULT_SHAPE_OPTIONS, type ShapeOptions } from './object-utils'
-import { createFlowchartNode } from './flowchart-node'
+  DIAGRAM_ADDERS,
+  DIAGRAM_SYMBOLS,
+  addDiagramSymbol,
+  type DiagramNodeOptions,
+} from './diagram-node-library'
 
-const FLOWCHART_DEFAULTS = {
-  ...DEFAULT_SHAPE_OPTIONS,
-  originX: 'left' as const,
-  originY: 'top' as const,
-  strokeUniform: true,
-}
+export {
+  DIAGRAM_CATEGORY_LABELS,
+  DIAGRAM_CATEGORY_ORDER,
+  DIAGRAM_SYMBOLS,
+  SHAPEKIND_TO_SYMBOL_KEY,
+  addBySymbolKey,
+  isDiagramSymbolId,
+  parseSymbolKey,
+  toSymbolKey,
+  type DiagramId,
+  type ParsedSymbolKey,
+} from './diagram-node-library'
 
-const addNode = (
-  canvas: Canvas,
-  shape: Parameters<typeof createFlowchartNode>[0],
-  label: string,
-  options: ShapeOptions = {},
-  fontSize?: number,
-  shapeKind?: string
-) => {
-  const { left, top, ...rest } = options
-  // Apply remaining style overrides to the shape before grouping.
-  if (Object.keys(rest).length > 0) {
-    shape.set(rest)
-  }
+type FlowchartAdder = (canvas: Canvas, options?: ShapeOptions) => unknown
 
-  const node = createFlowchartNode(shape, {
-    label,
-    left: typeof left === 'number' ? left : FLOWCHART_DEFAULTS.left,
-    top: typeof top === 'number' ? top : FLOWCHART_DEFAULTS.top,
-    fontSize,
-    shapeKind,
-  })
+const flowchartAdders = DIAGRAM_ADDERS.flowchart
+const flowchartSymbols = DIAGRAM_SYMBOLS.flowchart
 
-  return addObjectToCanvas(canvas, node)
-}
+/** Wrap a library adder so callers can keep passing plain ShapeOptions. */
+const wrap =
+  (id: string): FlowchartAdder =>
+  (canvas, options = {}) =>
+    flowchartAdders[id](canvas, options as DiagramNodeOptions)
 
-/** Process — rectangle */
-export const addProcess = (
-  canvas: Canvas,
-  width = 140,
-  height = 70,
-  options: ShapeOptions = {}
-) => {
-  const process = new Rect({
-    ...FLOWCHART_DEFAULTS,
-    width,
-    height,
-    rx: 0,
-    ry: 0,
-  })
-  return addNode(canvas, process, 'Process', options, undefined, 'process')
-}
+// ---------------------------------------------------------------------------
+// Core flowchart (existing sidebar set)
+// ---------------------------------------------------------------------------
 
-/** Decision — diamond */
-export const addDecision = (
-  canvas: Canvas,
-  width = 120,
-  height = 120,
-  options: ShapeOptions = {}
-) => {
-  const decision = new Polygon(
-    [
-      { x: width / 2, y: 0 },
-      { x: width, y: height / 2 },
-      { x: width / 2, y: height },
-      { x: 0, y: height / 2 },
-    ],
-    { ...FLOWCHART_DEFAULTS }
-  )
-  return addNode(canvas, decision, 'Decision', options, undefined, 'decision')
-}
+export const addProcess = wrap('process')
+export const addDecision = wrap('decision')
+export const addTerminator = wrap('terminator')
+export const addInputOutput = wrap('inputOutput')
+export const addDocument = wrap('document')
+export const addDatabase = wrap('database')
+export const addManualInput = wrap('manualInput')
+export const addPreparation = wrap('preparation')
+export const addConnector = wrap('connector')
+export const addDelay = wrap('delay')
+export const addLogicalOR = wrap('logicalOR')
+export const addLogicalAND = wrap('logicalAND')
+export const addYES = wrap('yes')
+export const addNO = wrap('no')
 
-/** Terminator / start-end — pill */
-export const addTerminator = (
-  canvas: Canvas,
-  width = 150,
-  height = 70,
-  options: ShapeOptions = {}
-) => {
-  const terminator = new Rect({
-    ...FLOWCHART_DEFAULTS,
-    width,
-    height,
-    rx: height / 2,
-    ry: height / 2,
-  })
-  return addNode(canvas, terminator, 'Start', options, undefined, 'terminator')
-}
+// ---------------------------------------------------------------------------
+// Extended flowchart symbols (from DiagramWiz palette)
+// ---------------------------------------------------------------------------
 
-/** Input / Output — parallelogram */
-export const addInputOutput = (
-  canvas: Canvas,
-  width = 140,
-  height = 70,
-  skew = 25,
-  options: ShapeOptions = {}
-) => {
-  const inputOutput = new Polygon(
-    [
-      { x: skew, y: 0 },
-      { x: width, y: 0 },
-      { x: width - skew, y: height },
-      { x: 0, y: height },
-    ],
-    { ...FLOWCHART_DEFAULTS }
-  )
-  return addNode(canvas, inputOutput, 'Input / Output', options, undefined, 'inputOutput')
-}
+export const addSubroutine = wrap('subroutine')
+export const addStoredData = wrap('storedData')
+export const addMultiDocument = wrap('multiDocument')
+export const addManualFile = wrap('manualFile')
+export const addOffPageConnector = wrap('offPageConnector')
+export const addMerge = wrap('merge')
+export const addExtract = wrap('extract')
+export const addInternalStorage = wrap('internalStorage')
+export const addDisplay = wrap('display')
+export const addAnnotation = wrap('annotation')
+export const addCloud = wrap('cloud')
+export const addJunction = wrap('junction')
 
-/** Document — rectangle with wavy bottom */
-export const addDocument = (
-  canvas: Canvas,
-  width = 140,
-  height = 90,
-  options: ShapeOptions = {}
-) => {
-  const document = new Path(
-    `
-      M 0 0
-      L ${width} 0
-      L ${width} ${height - 15}
-      Q ${width * 0.75} ${height + 10} ${width * 0.5} ${height - 5}
-      Q ${width * 0.25} ${height - 20} 0 ${height - 5}
-      Z
-    `,
-    { ...FLOWCHART_DEFAULTS }
-  )
-  return addNode(canvas, document, 'Document', options, undefined, 'document')
-}
+// ---------------------------------------------------------------------------
+// Registry — every flowchart symbol key is a valid sidebar / placement id
+// ---------------------------------------------------------------------------
 
-/** Database — cylinder */
-export const addDatabase = (
-  canvas: Canvas,
-  width = 120,
-  height = 140,
-  options: ShapeOptions = {}
-) => {
-  const rx = width / 2
-  const ry = 15
+export type FlowchartId = keyof typeof flowchartSymbols
 
-  const database = new Path(
-    `
-      M 0 ${ry}
-      A ${rx} ${ry} 0 0 1 ${width} ${ry}
-      L ${width} ${height - ry}
-      A ${rx} ${ry} 0 0 1 0 ${height - ry}
-      Z
-      M 0 ${ry}
-      A ${rx} ${ry} 0 0 0 ${width} ${ry}
-    `,
-    { ...FLOWCHART_DEFAULTS }
-  )
-  return addNode(canvas, database, 'Database', options, undefined, 'database')
-}
-
-/** Manual Input — rectangle with slanted top */
-export const addManualInput = (
-  canvas: Canvas,
-  width = 140,
-  height = 70,
-  offset = 30,
-  options: ShapeOptions = {}
-) => {
-  const manualInput = new Polygon(
-    [
-      { x: offset, y: 0 },
-      { x: width, y: 0 },
-      { x: width, y: height },
-      { x: 0, y: height },
-    ],
-    { ...FLOWCHART_DEFAULTS }
-  )
-  return addNode(canvas, manualInput, 'Manual Input', options, undefined, 'manualInput')
-}
-
-/** Preparation — hexagon */
-export const addPreparation = (
-  canvas: Canvas,
-  width = 140,
-  height = 70,
-  offset = 25,
-  options: ShapeOptions = {}
-) => {
-  const preparation = new Polygon(
-    [
-      { x: offset, y: 0 },
-      { x: width - offset, y: 0 },
-      { x: width, y: height / 2 },
-      { x: width - offset, y: height },
-      { x: offset, y: height },
-      { x: 0, y: height / 2 },
-    ],
-    { ...FLOWCHART_DEFAULTS }
-  )
-  return addNode(canvas, preparation, 'Preparation', options, undefined, 'preparation')
-}
-
-/** On-page connector — circle */
-export const addConnector = (
-  canvas: Canvas,
-  radius = 25,
-  options: ShapeOptions = {}
-) => {
-  const connector = new Circle({
-    ...FLOWCHART_DEFAULTS,
-    radius,
-  })
-  return addNode(canvas, connector, '', options, 14, 'connector')
-}
-
-/** Delay — D / bullet shape */
-export const addDelay = (
-  canvas: Canvas,
-  width = 140,
-  height = 70,
-  options: ShapeOptions = {}
-) => {
-  const delay = new Path(
-    `
-      M 0 0
-      L ${width / 2} 0
-      A ${height / 2} ${height / 2} 0 0 1 ${width / 2} ${height}
-      L 0 ${height}
-      Z
-    `,
-    { ...FLOWCHART_DEFAULTS }
-  )
-  return addNode(canvas, delay, 'Delay', options, undefined, 'delay')
-}
-
-/** Logical OR — circle with + */
-export const addLogicalOR = (canvas: Canvas, options: ShapeOptions = {}) => {
-  const circle = new Circle({
-    ...FLOWCHART_DEFAULTS,
-    radius: 30,
-  })
-  return addNode(canvas, circle, '+', options, 22, 'logicalOR')
-}
-
-/** Logical AND — circle with & */
-export const addLogicalAND = (canvas: Canvas, options: ShapeOptions = {}) => {
-  const circle = new Circle({
-    ...FLOWCHART_DEFAULTS,
-    radius: 30,
-  })
-  return addNode(canvas, circle, '&', options, 22, 'logicalAND')
-}
-
-/** YES label */
-export const addYES = (canvas: Canvas, options: ShapeOptions = {}) => {
-  const box = new Rect({
-    ...FLOWCHART_DEFAULTS,
-    width: 80,
-    height: 40,
-    rx: 4,
-    ry: 4,
-  })
-  return addNode(canvas, box, 'YES', options, 16, 'yes')
-}
-
-/** NO label */
-export const addNO = (canvas: Canvas, options: ShapeOptions = {}) => {
-  const box = new Rect({
-    ...FLOWCHART_DEFAULTS,
-    width: 80,
-    height: 40,
-    rx: 4,
-    ry: 4,
-  })
-  return addNode(canvas, box, 'NO', options, 16, 'no')
-}
-
-export type FlowchartId =
-  | 'process'
-  | 'decision'
-  | 'terminator'
-  | 'inputOutput'
-  | 'document'
-  | 'database'
-  | 'manualInput'
-  | 'preparation'
-  | 'connector'
-  | 'delay'
-  | 'logicalOR'
-  | 'logicalAND'
-  | 'yes'
-  | 'no'
-
-export const FLOWCHART_ADDERS: Record<FlowchartId, (canvas: Canvas) => unknown> = {
-  process: (canvas) => addProcess(canvas),
-  decision: (canvas) => addDecision(canvas),
-  terminator: (canvas) => addTerminator(canvas),
-  inputOutput: (canvas) => addInputOutput(canvas),
-  document: (canvas) => addDocument(canvas),
-  database: (canvas) => addDatabase(canvas),
-  manualInput: (canvas) => addManualInput(canvas),
-  preparation: (canvas) => addPreparation(canvas),
-  connector: (canvas) => addConnector(canvas),
-  delay: (canvas) => addDelay(canvas),
-  logicalOR: addLogicalOR,
-  logicalAND: addLogicalAND,
-  yes: addYES,
-  no: addNO,
-}
+/** Insert by id (used by placement + sidebar). */
+export const FLOWCHART_ADDERS: Record<FlowchartId, FlowchartAdder> = Object.fromEntries(
+  (Object.keys(flowchartSymbols) as FlowchartId[]).map((id) => [id, wrap(id)])
+) as Record<FlowchartId, FlowchartAdder>
 
 export const isFlowchartId = (id: string): id is FlowchartId => id in FLOWCHART_ADDERS
+
+/** Human-readable label for a flowchart symbol (sidebar / layers). */
+export const getFlowchartLabel = (id: FlowchartId): string =>
+  flowchartSymbols[id]?.label || id
+
+/** Ordered ids for building the insert menu (core first, then extended). */
+export const FLOWCHART_SIDEBAR_ORDER: FlowchartId[] = [
+  // Core
+  'process',
+  'decision',
+  'terminator',
+  'inputOutput',
+  'document',
+  'database',
+  'manualInput',
+  'preparation',
+  'connector',
+  'delay',
+  'logicalOR',
+  'logicalAND',
+  'yes',
+  'no',
+  // Extended
+  'subroutine',
+  'storedData',
+  'multiDocument',
+  'manualFile',
+  'offPageConnector',
+  'merge',
+  'extract',
+  'internalStorage',
+  'display',
+  'annotation',
+  'cloud',
+  'junction',
+]
+
+/** Escape hatch: insert any DiagramWiz flowchart symbol with full options. */
+export const addFlowchartSymbol = (
+  canvas: Canvas,
+  id: FlowchartId,
+  options: DiagramNodeOptions = {},
+  label?: string
+) => addDiagramSymbol(canvas, 'flowchart', id, options, label)

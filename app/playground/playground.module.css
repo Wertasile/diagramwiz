@@ -13,7 +13,7 @@
   inset: 0;
   overflow: hidden;
   --grid-size: 22px;
-  background-color: #f3efe6;
+  background-color: #fafafa;
   background-image: radial-gradient(rgba(0, 0, 0, 0.07) 1px, transparent 1px);
   background-size: var(--grid-size) var(--grid-size);
 }
@@ -23,7 +23,7 @@
 }
 
 :global(.dark) .canvasStage {
-  background-color: #1a1d22;
+  background-color: #0a0a0a;
   background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
 }
 
@@ -39,93 +39,4 @@
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  border: 3px solid rgba(0, 0, 0, 1);
-  background-color: var(--card);
-  color: var(--card-foreground);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  z-index: 1000;
-  overflow: hidden;
-}
-
-:global(.dark) .panel {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
-.leftPanel {
-  position: fixed;
-  left: 12px;
-  top: 12px;
-  width: 232px;
-  max-height: calc(100vh - 96px);
-  overflow-y: auto;
-}
-
-.rightPanel {
-  position: fixed;
-  right: 12px;
-  top: 12px;
-  width: 268px;
-  height: calc(100vh - 24px);
-  overflow: hidden;
-}
-
-.toolbar {
-  position: fixed;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  border: 3px solid rgba(0, 0, 0, 1);
-  background: color-mix(in oklch, var(--muted) 35%, transparent);
-  color: var(--foreground);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-  width: fit-content;
-  max-width: calc(100vw - 48px);
-}
-
-:global(.dark) .toolbar {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-}
-
-.toolbar Button {
-  border: 1px solid rgba(0, 0, 0, 1);
-  border-radius: 0px;
-}
-
-.topBar {
-  position: fixed;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 4px);
-  background-color: var(--card);
-  color: var(--card-foreground);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-  width: fit-content;
-  max-width: calc(100vw - 24px);
-}
-
-:global(.dark) .topBar {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-}
-
-.toolbarDivider {
-  width: 1px;
-  align-self: stretch;
-  margin: 2px 2px;
-  background-color: var(--border);
 }

@@ -16,6 +16,9 @@ import {
   LINE_CORNER_STROKE,
 } from './theme-lines'
 import { withPlaceholder } from './text-placeholder'
+import { snapAllPointsToGrid } from './grid-snap'
+import { ensureLineHeadRendering } from './line-heads'
+import { stampDesignTextboxDefaults } from './text-sizing'
 
 export type ConnectionPoint = {
   objectId: string
@@ -87,6 +90,7 @@ export const addTextbox = (canvas: Canvas, options: ShapeOptions = {}) => {
     contentFill: '#000000',
     placeholderFill: 'rgba(107, 114, 128, 0.75)',
   })
+  stampDesignTextboxDefaults(textbox)
   return addObjectToCanvas(canvas, textbox)
 }
 
@@ -231,10 +235,12 @@ export const addLine = (canvas: Canvas, options: AddLineOptions = {}) => {
     ...shapeOptions
   } = options
 
-  const linePoints = points ?? [
-    { x: 50, y: 50 },
-    { x: 200, y: 50 },
-  ]
+  const linePoints = snapAllPointsToGrid(
+    points ?? [
+      { x: 50, y: 50 },
+      { x: 200, y: 50 },
+    ]
+  )
 
   const line = new Polyline(linePoints, {
     fill: '',
@@ -262,6 +268,8 @@ export const addLine = (canvas: Canvas, options: AddLineOptions = {}) => {
     0: null,
     1: null,
   }
+
+  ensureLineHeadRendering(line)
 
   // Install vertex controls immediately so the first click is edit mode
   enableLineVertexEditing(canvas, line, onEndpointDrag)

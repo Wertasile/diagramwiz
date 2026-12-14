@@ -1,10 +1,15 @@
 import { Canvas, Circle, FabricObject, Group, Point, Polyline, Rect, Triangle } from 'fabric'
 import { addObjectToCanvas, ensureObjectId } from '../object-utils'
-import { getFlowchartShape, getParentFlowchartNode, isFlowchartNode } from '../flowchart-node'
+import {
+  getConnectableRoot,
+  getFlowchartShape,
+  isFlowchartNode,
+} from '../flowchart-node'
 import {
   createElbowConnector,
+  ElbowConnector,
   elbowHooks,
-  type ElbowConnector,
+  type ElbowConnector as ElbowConnectorType,
   type EndpointIndex,
   type SnapTarget,
 } from './elbow-connector'
@@ -17,7 +22,7 @@ import {
   isElbowConnector,
   isPortMarker,
   OPPOSITE_PORT,
-  PORT_COLOR,
+  getPortColor,
   PORT_DIRECTIONS,
   PORT_RADIUS,
   updateConnectedLines,
@@ -30,12 +35,25 @@ import {
   makeGhost,
   placeableIdForObject,
 } from './placement'
+import { syncConnectorLabel, ensureAndEditConnectorLabel } from './connector-label'
+import { snapObjectPositionToGrid } from '../grid-snap'
+
+export type PortContextMenuRequest = {
+  host: FabricObject
+  portType: PortType
+  clientX: number
+  clientY: number
+  /** Place the chosen shape and wire a connector from this port. */
+  addShape: (shapeId: string) => void
+}
 
 export type ConnectorInteractionOptions = {
   /** Snap radius (px) used while dragging a connector; 0 disables snapping. */
   getSnapDistance: () => number
   /** Mirrors the active object into React state / refs. */
   onSelectionChange: (active: FabricObject | undefined) => void
+  /** Right-click on a port marker: open the shape picker. */
+  onPortContextMenu?: (request: PortContextMenuRequest) => void
 }
 
 const DRAG_THRESHOLD = 4
@@ -63,7 +81,7 @@ type PendingPress = {
 }
 
 type DragState = {
-  connector: ElbowConnector
+  connector: ElbowConnectorType
   source: FabricObject
   type: PortType
   snap: SnapTarget
@@ -84,10 +102,13 @@ type PreviewPlan =
       center: XY
     }
 
-const resolveConnectable = (target: FabricObject | undefined | null): FabricObject | null => {
+const resolveConnectable = (
+  canvas: Canvas,
+  target: FabricObject | undefined | null
+): FabricObject | null => {
   if (!target) return null
   if (isConnectableObject(target)) return target
-  const parent = getParentFlowchartNode(target)
+  const parent = getConnectableRoot(canvas, target)
   return parent && isConnectableObject(parent) ? parent : null
 }
 
@@ -170,7 +191,7 @@ export function setupConnectorInteractions(
           originY: 'center',
           radius: PORT_RADIUS,
           fill: '#ffffff',
-          stroke: PORT_COLOR,
+          stroke: getPortColor(),
           strokeWidth: 2,
           strokeUniform: true,
           selectable: false,
@@ -269,7 +290,7 @@ export function setupConnectorInteractions(
       width: b.width + 8,
       height: b.height + 8,
       fill: 'rgba(13,153,255,0.06)',
-      stroke: PORT_COLOR,
+      stroke: getPortColor(),
       strokeWidth: 2,
       strokeUniform: true,
       rx: 4,
@@ -286,7 +307,7 @@ export function setupConnectorInteractions(
       originX: 'center',
       originY: 'center',
       radius: PORT_RADIUS + 3,
-      fill: PORT_COLOR,
+      fill: getPortColor(),
       stroke: '#ffffff',
       strokeWidth: 2,
       strokeUniform: true,
@@ -367,6 +388,7 @@ export function setupConnectorInteractions(
       'center',
       'center'
     )
+    snapObjectPositionToGrid(obj)
     obj.setCoords()
     return obj
   }
@@ -389,7 +411,7 @@ export function setupConnectorInteractions(
     const d = PORT_DIRECTIONS[type]
     const circle = new Circle({
       radius: HOVER_RADIUS,
-      fill: PORT_COLOR,
+      fill: getPortColor(),
       originX: 'center',
       originY: 'center',
     })
@@ -422,7 +444,7 @@ export function setupConnectorInteractions(
     if (!host) return
 
     hoveredMarker = marker
-    marker.set({ radius: HOVER_RADIUS, fill: PORT_COLOR })
+    marker.set({ radius: HOVER_RADIUS, fill: getPortColor() })
     marker.setCoords()
 
     const plan = planPreview(host, marker.portType)
@@ -466,28 +488,31 @@ export function setupConnectorInteractions(
     canvas.requestRenderAll()
   }
 
-  /** Click on a port (no drag): materialise the previewed object / connection. */
-  const quickAdd = (host: FabricObject, type: PortType) => {
+  /** Materialise a neighbour link or a new shape + connector from a port. */
+  const quickAdd = (host: FabricObject, type: PortType, explicitShapeId?: string) => {
     const ports = getObjectPorts(host)
     if (!ports) return
     const from = ports[type]
     const hostId = ensureObjectId(host)
-    const plan = planPreview(host, type)
 
     clearPreview()
-    if (!plan) return
 
-    if (plan.kind === 'neighbour') {
-      const connector = createElbowConnector(canvas, from, from, {
-        0: { objectId: hostId, type },
-        1: { objectId: ensureObjectId(plan.neighbour), type: OPPOSITE_PORT[type] },
-      })
-      addObjectToCanvas(canvas, connector, { centerInViewport: false })
-      canvas.fire('object:modified', { target: connector })
-      return
+    if (!explicitShapeId) {
+      const plan = planPreview(host, type)
+      if (!plan) return
+      if (plan.kind === 'neighbour') {
+        const connector = createElbowConnector(canvas, from, from, {
+          0: { objectId: hostId, type },
+          1: { objectId: ensureObjectId(plan.neighbour), type: OPPOSITE_PORT[type] },
+        })
+        addObjectToCanvas(canvas, connector, { centerInViewport: false })
+        canvas.fire('object:modified', { target: connector })
+        return
+      }
+      explicitShapeId = plan.shapeId
     }
 
-    const created = buildNewObject(host, type, plan.shapeId, from)
+    const created = buildNewObject(host, type, explicitShapeId, from)
     const createdPorts = created ? getObjectPorts(created) : null
     if (!created || !createdPorts) return
     addObjectToCanvas(canvas, created, { centerInViewport: false })
@@ -498,6 +523,13 @@ export function setupConnectorInteractions(
     addObjectToCanvas(canvas, connector, { centerInViewport: false })
     canvas.setActiveObject(created)
     canvas.fire('object:modified', { target: connector })
+  }
+
+  /** Exposed for the React port context menu. */
+  const quickAddShape = (host: FabricObject, type: PortType, shapeId: string) => {
+    quickAdd(host, type, shapeId)
+    if (!canvas.getActiveObject()) canvas.setActiveObject(host)
+    syncPortMarkers(true)
   }
 
   // ------------------------------------------------------------- press + drag
@@ -560,6 +592,9 @@ export function setupConnectorInteractions(
     clearSnapHighlight()
     canvas.requestRenderAll()
   }
+  elbowHooks.onAfterReroute = (connector) => {
+    syncConnectorLabel(canvas, connector)
+  }
 
   // ------------------------------------------------------------------ handlers
 
@@ -584,6 +619,21 @@ export function setupConnectorInteractions(
     const host = findObjectById(canvas, target.portHostId)
     if (!host) return
     const me = opt.e as MouseEvent
+    // Right-click opens the shape picker instead of starting a drag / quick-add.
+    if (me.button === 2) {
+      me.preventDefault()
+      me.stopPropagation()
+      clearPreview()
+      const portType = target.portType
+      options.onPortContextMenu?.({
+        host,
+        portType,
+        clientX: me.clientX,
+        clientY: me.clientY,
+        addShape: (shapeId) => quickAddShape(host, portType, shapeId),
+      })
+      return
+    }
     // Stop Fabric from starting a rubber-band selection / clearing selection.
     canvas.selection = false
     const press: PendingPress = {
@@ -596,6 +646,32 @@ export function setupConnectorInteractions(
     }
     pending = press
     clearPreview()
+  }
+
+  const onContextMenu = (e: MouseEvent) => {
+    // Fabric may not fire mouse:down:before for button 2 on every browser.
+    const info = canvas.findTarget(e)
+    const target = (info?.target ?? info?.currentTarget) as FabricObject | undefined
+    if (!isPortMarker(target) || !target.portHostId || !target.portType) return
+    e.preventDefault()
+    e.stopPropagation()
+    const host = findObjectById(canvas, target.portHostId)
+    if (!host) return
+    clearPreview()
+    const portType = target.portType
+    options.onPortContextMenu?.({
+      host,
+      portType,
+      clientX: e.clientX,
+      clientY: e.clientY,
+      addShape: (shapeId) => quickAddShape(host, portType, shapeId),
+    })
+  }
+
+  const onDblClick = (opt: { target?: FabricObject }) => {
+    const target = opt.target
+    if (!(target instanceof ElbowConnector)) return
+    ensureAndEditConnectorLabel(canvas, target)
   }
 
   const onMouseMove = (opt: { e: Event }) => {
@@ -642,7 +718,7 @@ export function setupConnectorInteractions(
       showPreview(target)
       return
     }
-    const host = resolveConnectable(target)
+    const host = resolveConnectable(canvas, target)
     if (host) {
       cancelHoverClear()
       setHoverHost(host)
@@ -685,6 +761,8 @@ export function setupConnectorInteractions(
   canvas.on('mouse:up', onMouseUp)
   canvas.on('mouse:over', onMouseOver)
   canvas.on('mouse:out', onMouseOut)
+  canvas.on('mouse:dblclick', onDblClick)
+  canvas.upperCanvasEl.addEventListener('contextmenu', onContextMenu)
   window.addEventListener('keydown', onKeyDown)
 
   return () => {
@@ -700,6 +778,7 @@ export function setupConnectorInteractions(
     canvas.setTargetFindTolerance(previousTolerance)
     elbowHooks.onEndpointDrag = undefined
     elbowHooks.onEndpointDrop = undefined
+    elbowHooks.onAfterReroute = undefined
     canvas.off('selection:created', onSelection)
     canvas.off('selection:updated', onSelection)
     canvas.off('selection:cleared', onSelection)
@@ -712,6 +791,8 @@ export function setupConnectorInteractions(
     canvas.off('mouse:up', onMouseUp)
     canvas.off('mouse:over', onMouseOver)
     canvas.off('mouse:out', onMouseOut)
+    canvas.off('mouse:dblclick', onDblClick)
+    canvas.upperCanvasEl.removeEventListener('contextmenu', onContextMenu)
     window.removeEventListener('keydown', onKeyDown)
   }
 }

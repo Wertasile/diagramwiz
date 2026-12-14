@@ -1,10 +1,16 @@
 import { Canvas, FabricObject, Polygon, Polyline } from 'fabric'
+import { getCanvasAccent } from '@/components/playground/shared/mode-accent'
 import { isEphemeralId } from './export-utils'
 
 export const LIGHT_LINE_STROKE = '#171717'
 export const DARK_LINE_STROKE = '#ffffff'
 export const LINE_CORNER_COLOR = '#ffffff'
-export const LINE_CORNER_STROKE = '#0D99FF'
+/** Soft design-system default; prefer getLineCornerStroke() when painting live chrome. */
+export const LINE_CORNER_STROKE = '#2563eb'
+
+export function getLineCornerStroke() {
+  return getCanvasAccent()
+}
 
 export function getThemeLineStroke(isDark?: boolean): string {
   const dark =
@@ -24,7 +30,9 @@ function isThemeSyncedStroke(object: FabricObject) {
     isConnector?: boolean
     shapeKind?: string
     isOpenPolygon?: boolean
+    themeLocked?: boolean
   }
+  if (tagged.themeLocked) return false
   if (tagged.isConnector) return true
   if (tagged.shapeKind === 'polygon') return true
   if (tagged.isOpenPolygon) return true

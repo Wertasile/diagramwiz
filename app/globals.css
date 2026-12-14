@@ -133,8 +133,8 @@
 
 /* Total width of the scrollbar */
 html::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 10px;
+  height: 10px;
 }
 
 /* The background track */
@@ -170,4 +170,3273 @@ html::-webkit-scrollbar-thumb:hover {
 }
 .color-picker::-moz-color-swatch {
   border-radius: 15px;
-} 
+}
+
+/* -------------------------------------------------------------------------- */
+/* Playground chrome — shared Frame Inspector + glass surface                 */
+/* -------------------------------------------------------------------------- */
+
+:root {
+  --fi-glass-bg: rgba(255, 255, 255, 0.78);
+  --fi-glass-border: rgba(0, 0, 0, 0.06);
+  --fi-glass-fg: rgba(0, 0, 0, 0.92);
+  --fi-glass-muted: rgba(0, 0, 0, 0.5);
+  --fi-field-bg: rgba(0, 0, 0, 0.08);
+  --fi-field-focus-bg: rgba(255, 255, 255, 0.22);
+  --fi-hairline: rgba(0, 0, 0, 0.08);
+  /* Default = design blue; overridden by [data-mode] */
+  --mode-accent: #2563eb;
+  --mode-accent-rgb: 37, 99, 235;
+  --fi-accent: var(--mode-accent);
+  --fi-canvas-accent: var(--mode-accent);
+  --fi-hover: rgba(var(--mode-accent-rgb), 0.1);
+  --fi-active: var(--mode-accent);
+  --fi-danger: #ff6b5a;
+  --fi-radius: 14px;
+  --fi-radius-sm: 8px;
+  --fi-font: 12px;
+  --fi-input-font: 11px;
+  --fi-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  --fi-bottom-bar-height: 40px;
+  --fi-panel-width: 240px;
+  --fi-rail-width: 44px;
+  --fi-control: 28px;
+  --fi-space-1: 4px;
+  --fi-space-2: 6px;
+  --fi-space-3: 8px;
+  --fi-panel-pad: 10px;
+  --fi-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fi-fast: 120ms;
+  --fi-med: 180ms;
+  --fi-slow: 240ms;
+  --fi-toolbar-offset: calc(var(--fi-bottom-bar-height) + 16px);
+  --fi-secondary-toolbar-offset: calc(var(--fi-toolbar-offset) + 52px);
+  /* Diagram palette icon soft fills (light) */
+  --dw-soft-blue-fill: #d6e4f7;
+  --dw-soft-blue-stroke: #4a7ab5;
+  --dw-soft-grey-fill: #eef1f5;
+  --dw-soft-grey-stroke: #8a93a3;
+  --dw-soft-teal-fill: #d5efe8;
+  --dw-soft-teal-stroke: #3d8f7a;
+  --dw-soft-ink: #2a3140;
+  --dw-soft-muted: #6b7280;
+  --dw-soft-surface: #ffffff;
+}
+
+[data-mode='design'] {
+  --mode-accent: #2563eb;
+  --mode-accent-rgb: 37, 99, 235;
+  --primary: #2563eb;
+  --primary-foreground: #f8fafc;
+  --ring: #2563eb;
+  --sidebar-primary: #2563eb;
+  --sidebar-primary-foreground: #f8fafc;
+}
+
+[data-mode='diagram'] {
+  --mode-accent: #e8a317;
+  --mode-accent-rgb: 232, 163, 23;
+  --primary: #e8a317;
+  --primary-foreground: #1a1408;
+  --ring: #d4920f;
+  --sidebar-primary: #e8a317;
+  --sidebar-primary-foreground: #1a1408;
+}
+
+[data-mode='draw'] {
+  --mode-accent: #6b4eff;
+  --mode-accent-rgb: 107, 78, 255;
+  --primary: #6b4eff;
+  --primary-foreground: #f5f3ff;
+  --ring: #6b4eff;
+  --sidebar-primary: #6b4eff;
+  --sidebar-primary-foreground: #f5f3ff;
+}
+
+/*
+ * Derived tokens must be redeclared on [data-mode]. Custom properties inherit
+ * their computed value, so :root's --fi-active / --color-primary stay the
+ * default accent unless they are set again where --mode-accent changes.
+ */
+[data-mode] {
+  --fi-accent: var(--mode-accent);
+  --fi-canvas-accent: var(--mode-accent);
+  --fi-hover: rgba(var(--mode-accent-rgb), 0.14);
+  --fi-active: var(--mode-accent);
+  --primary: var(--mode-accent);
+  --ring: var(--mode-accent);
+  --sidebar-primary: var(--mode-accent);
+  --accent: var(--fi-hover);
+  --color-primary: var(--mode-accent);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--mode-accent);
+  --color-sidebar-primary: var(--mode-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-accent: var(--fi-hover);
+  --color-accent-foreground: var(--fi-glass-fg);
+}
+
+.dark [data-mode],
+.dark[data-mode] {
+  --fi-hover: rgba(var(--mode-accent-rgb), 0.28);
+  --fi-active: color-mix(in srgb, var(--mode-accent) 78%, white);
+  --accent: var(--fi-hover);
+  --color-accent: var(--fi-hover);
+}
+
+.dark {
+  --fi-glass-bg: rgba(0, 0, 0, 0.85);
+  --fi-glass-border: rgba(255, 255, 255, 0.06);
+  --fi-glass-fg: rgba(255, 255, 255, 0.88);
+  --fi-glass-muted: rgba(255, 255, 255, 0.55);
+  --fi-field-bg: rgba(255, 255, 255, 0.08);
+  --fi-field-focus-bg: rgba(255, 255, 255, 0.04);
+  --fi-hairline: rgba(255, 255, 255, 0.1);
+  --fi-hover: rgba(var(--mode-accent-rgb), 0.25);
+  --fi-active: color-mix(in srgb, var(--mode-accent) 70%, transparent);
+  --fi-danger: #c0392b;
+  --fi-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  --dw-soft-blue-fill: #1a2f4a;
+  --dw-soft-blue-stroke: #7eb6f6;
+  --dw-soft-grey-fill: #2a2e36;
+  --dw-soft-grey-stroke: #9aa3b5;
+  --dw-soft-teal-fill: #163836;
+  --dw-soft-teal-stroke: #5ad4c8;
+  --dw-soft-ink: #e8eef8;
+  --dw-soft-muted: #9aa3b5;
+  --dw-soft-surface: #1c1f26;
+}
+
+.fiGlass {
+  background: var(--fi-glass-bg);
+  backdrop-filter: blur(5px);
+  border: 1px solid var(--fi-glass-border);
+  border-radius: var(--fi-radius);
+  color: var(--fi-glass-fg);
+  box-shadow: var(--fi-shadow);
+  overflow: hidden;
+  /* Remap theme tokens for descendants (custom props inherit). */
+  --foreground: var(--fi-glass-fg);
+  --muted-foreground: var(--fi-glass-muted);
+  --border: var(--fi-hairline);
+  --accent: var(--fi-hover);
+  --accent-foreground: var(--fi-glass-fg);
+  --input: var(--fi-hairline);
+  --popover: var(--fi-glass-bg);
+  --popover-foreground: var(--fi-glass-fg);
+  --card: var(--fi-glass-bg);
+  --card-foreground: var(--fi-glass-fg);
+  --muted: var(--fi-field-bg);
+  --primary: var(--mode-accent);
+  --ring: var(--mode-accent);
+  --sidebar-primary: var(--mode-accent);
+  --accent: var(--fi-hover);
+  --fi-hover: rgba(var(--mode-accent-rgb), 0.14);
+  --fi-active: var(--mode-accent);
+  --color-primary: var(--mode-accent);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--mode-accent);
+  --color-sidebar-primary: var(--mode-accent);
+  --color-accent: var(--fi-hover);
+  --color-accent-foreground: var(--fi-glass-fg);
+}
+
+.dark .fiGlass {
+  --fi-hover: rgba(var(--mode-accent-rgb), 0.28);
+  --fi-active: color-mix(in srgb, var(--mode-accent) 78%, white);
+  --accent: var(--fi-hover);
+  --color-accent: var(--fi-hover);
+}
+
+/* Panels / chrome shells */
+.fiPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  z-index: 1000;
+  height: 100vh;
+  max-height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fiPanelLeft {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  width: 100%;
+  max-width: var(--fi-panel-width);
+  height: calc(100vh - var(--fi-bottom-bar-height) - 24px);
+  max-height: calc(100vh - var(--fi-bottom-bar-height) - 24px);
+  transition: width var(--fi-med) var(--fi-ease), max-width var(--fi-med) var(--fi-ease);
+}
+
+.fiPanelRight {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  width: 100%;
+  max-width: var(--fi-panel-width);
+  max-height: calc(100vh - var(--fi-bottom-bar-height) - 24px);
+  overflow: auto;
+  transition: width var(--fi-med) var(--fi-ease), max-width var(--fi-med) var(--fi-ease);
+}
+
+.fiPanelCollapsed {
+  max-width: var(--fi-rail-width);
+  width: var(--fi-rail-width);
+}
+
+.fiPanelCollapseBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.fiPanelCollapsed .fiPanelCollapseBody {
+  display: none !important;
+}
+
+.fiPanelRail {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fi-space-2);
+  padding: var(--fi-space-2);
+  height: 100%;
+}
+
+.fiPanelCollapsed .fiPanelRail {
+  display: flex;
+}
+
+.fiPanelCollapsed .fiHeader {
+  display: none;
+}
+
+.fiToolbar {
+  position: fixed;
+  bottom: var(--fi-toolbar-offset);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  width: fit-content;
+  max-width: calc(100vw - 280px);
+  color: var(--fi-glass-fg);
+  overflow: visible;
+  gap: 2px;
+  padding: 4px 6px 6px;
+}
+
+.fiToolBtn {
+  appearance: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 36px;
+  padding: 4px 4px 2px;
+  border: none;
+  border-radius: var(--fi-radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.fiToolBtn:hover {
+  background: var(--fi-hover);
+}
+
+.fiToolBtn.isActive,
+.fiToolBtn[aria-pressed='true'] {
+  background: color-mix(in oklab, var(--primary) 18%, transparent);
+  color: var(--foreground);
+}
+
+.fiToolBtnIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+.fiToolBtnIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.fiToolBtnKey {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  opacity: 0.55;
+  min-height: 10px;
+}
+
+.fiToolbarDraw {
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 280px);
+}
+
+.fiToolbarDiagram {
+  max-width: min(960px, calc(100vw - 48px));
+  gap: 4px;
+  padding: 4px 8px;
+  flex-wrap: nowrap;
+  /* Allow tool popups to paint above the bar (fiGlass / fiTabContainer clip by default) */
+  overflow: visible !important;
+}
+
+.fiToolbarDiagram.fiTabContainer {
+  overflow: visible !important;
+}
+
+/* Diagram mode: floating left palette */
+.fiDiagramDockColumn {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-3);
+  height: calc(100vh - var(--fi-bottom-bar-height) - 24px);
+  max-height: calc(100vh - var(--fi-bottom-bar-height) - 24px);
+  width: min(var(--fi-panel-width), calc(100vw - 24px));
+  pointer-events: none;
+  transition: width var(--fi-med) var(--fi-ease);
+}
+
+.fiDiagramDockColumnCollapsed {
+  width: var(--fi-rail-width);
+}
+
+.fiDiagramDockColumn > * {
+  pointer-events: auto;
+}
+
+.fiDiagramFloat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-3);
+  padding: var(--fi-panel-pad);
+  flex: 1;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  /* Keep overflow visible so Shape/Container/Arrow dropdowns can escape the panel. */
+  overflow: visible;
+}
+
+.fiDiagramFloatTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--fi-glass-fg);
+}
+
+.fiDiagramFloatLink {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--fi-glass-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.fiDiagramFloatLink:hover {
+  color: var(--fi-glass-fg);
+}
+
+.fiDiagramFloatHint {
+  margin: 0;
+  padding: 4px 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--fi-glass-muted);
+}
+
+.fiDiagramFloatScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 1;
+  align-content: flex-start;
+  gap: 12px;
+  padding: 2px 2px 8px;
+  scrollbar-width: thin;
+}
+
+.fiDiagramFloatRail {
+  align-items: center;
+  padding: var(--fi-space-2) var(--fi-space-1);
+  gap: var(--fi-space-2);
+  width: 100%;
+}
+
+.fiDiagramFloatRailBtn,
+.fiDiagramFloatRailLang,
+.fiDiagramFloatCollapseBtn,
+.fiDiagramFloatHideBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--fi-control);
+  height: var(--fi-control);
+  padding: 0;
+  border: 1px solid var(--fi-hairline);
+  background: var(--fi-field-bg);
+  color: var(--fi-glass-fg);
+  border-radius: var(--fi-radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--fi-fast) var(--fi-ease),
+    color var(--fi-fast) var(--fi-ease),
+    border-color var(--fi-fast) var(--fi-ease);
+}
+
+.fiDiagramFloatRailBtn:hover,
+.fiDiagramFloatRailLang:hover,
+.fiDiagramFloatCollapseBtn:hover,
+.fiDiagramFloatHideBtn:hover {
+  background: var(--fi-hover);
+}
+
+.fiDiagramFloatRailBtn {
+  width: var(--fi-control);
+  height: var(--fi-control);
+}
+
+.fiDiagramFloatRailLangs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-2);
+  width: 100%;
+  align-items: center;
+}
+
+.fiDiagramFloatRailLang {
+  width: var(--fi-control);
+  height: var(--fi-control);
+  font-size: var(--fi-input-font);
+  font-weight: 650;
+}
+
+.fiDiagramFloatRailLangActive {
+  border-color: color-mix(in oklab, var(--mode-accent) 40%, var(--fi-hairline));
+  background: var(--fi-active);
+  color: var(--primary-foreground);
+}
+
+.fiDiagramFloatCollapseBtn,
+.fiDiagramFloatHideBtn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.fiDiagramFloatHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fiDiagramFloatHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fiDiagramFloatLangTabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.fiDiagramFloatSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+  min-height: min-content;
+}
+
+.fiDiagramFloatRule {
+  height: 1px;
+  width: 100%;
+  background: var(--fi-hairline);
+  flex-shrink: 0;
+}
+
+.fiDiagramFloatTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fiDiagramFloatTab {
+  border: 1px solid var(--fi-hairline);
+  background: var(--fi-field-bg);
+  color: var(--fi-glass-fg);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: var(--fi-input-font);
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color var(--fi-fast) var(--fi-ease),
+    color var(--fi-fast) var(--fi-ease),
+    border-color var(--fi-fast) var(--fi-ease);
+}
+
+.fiDiagramFloatTabActive {
+  border-color: color-mix(in oklab, var(--mode-accent) 40%, var(--fi-hairline));
+  background: var(--fi-active);
+  color: var(--primary-foreground);
+  font-weight: 650;
+}
+
+.fiDiagramCarousel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fiDiagramSymbolGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(68px, auto);
+  gap: 2px;
+  align-items: stretch;
+}
+
+.fiDiagramSectionHead {
+  appearance: none;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 2px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--fi-radius-sm);
+}
+
+.fiDiagramSectionHead:hover {
+  background: var(--fi-hover);
+}
+
+.fiDiagramSectionTitle {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fi-glass-muted);
+}
+
+.fiDiagramSectionChevron {
+  color: var(--fi-glass-muted);
+  transition: transform var(--fi-fast) var(--fi-ease);
+  flex-shrink: 0;
+}
+
+.fiDiagramSectionChevron.isCollapsed {
+  transform: rotate(-90deg);
+}
+
+.fiDiagramSymbolBtn {
+  appearance: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 68px;
+  height: 68px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--fi-radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--fi-fast) var(--fi-ease),
+    border-color var(--fi-fast) var(--fi-ease);
+}
+
+.fiDiagramSymbolBtn:hover,
+.fiDiagramSymbolBtn:focus-visible {
+  background: var(--fi-hover);
+  border-color: var(--fi-hairline);
+  outline: none;
+}
+
+.fiDiagramSymbolBtn.isActive {
+  background: color-mix(in oklab, var(--mode-accent) 14%, var(--fi-field-bg));
+  border-color: color-mix(in oklab, var(--mode-accent) 40%, var(--fi-hairline));
+}
+
+.fiDiagramSymbolBadge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 8px;
+  line-height: 1;
+  font-weight: 600;
+  padding: 2px 3px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--fi-glass-fg) 78%, transparent);
+  color: var(--fi-glass-bg);
+  pointer-events: none;
+}
+
+.fiDiagramSearchRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fiDiagramMoreBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--fi-control);
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--fi-radius-sm);
+  background: transparent;
+  color: var(--fi-glass-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fiDiagramMoreBtn:hover {
+  color: var(--fi-glass-fg);
+  background: var(--fi-hover);
+}
+
+.fiDiagramHoverPreview {
+  position: fixed;
+  left: calc(12px + var(--fi-panel-width) + 12px);
+  z-index: 1300;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 220px;
+  padding: 12px;
+  pointer-events: none;
+}
+
+.fiDiagramHoverPreviewArt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 118px;
+  padding: 12px;
+  border-radius: var(--fi-radius-sm);
+  background: var(--fi-field-bg);
+  color: var(--fi-glass-fg);
+}
+
+.fiDiagramHoverPreviewBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fiDiagramHoverPreviewName {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--fi-glass-fg);
+}
+
+.fiDiagramHoverPreviewDesc {
+  margin: 0;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--fi-glass-muted);
+}
+
+.fiDiagramSearch {
+  display: flex;
+  align-items: center;
+  gap: var(--fi-space-2);
+  min-height: var(--fi-control);
+  padding: 0 8px;
+  border-radius: var(--fi-radius-sm);
+  background: var(--fi-field-bg);
+  border: 1px solid var(--fi-hairline);
+}
+
+.fiDiagramSearch input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--fi-glass-fg);
+  font-size: var(--fi-input-font);
+  padding: 6px 0;
+  outline: none;
+}
+
+.fiDiagramIconGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.fiDiagramIconGrid .fiDiagramSymbolIcon {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+}
+
+.fiArrowPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fiArrowTypeRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fiArrowTypeCopy {
+  flex: 1;
+  min-width: 0;
+}
+
+.fiArrowTypeName {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+
+.fiArrowPreview {
+  width: 100%;
+  height: 28px;
+  color: var(--fi-glass-fg);
+}
+
+.fiArrowCatalog {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.fiArrowCatalogItem {
+  text-align: left;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.fiArrowLabelRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fiArrowLabelField {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.fiArrowLabelField input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
+  background: color-mix(in oklab, var(--background) 55%, transparent);
+  color: var(--fi-glass-fg);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.fiArrowSelectField {
+  width: 100%;
+}
+
+.fiArrowSelectField select {
+  width: 100%;
+  min-width: 0;
+}
+
+.fiArrowSegment {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.fiArrowSegmentBtn {
+  min-width: 0;
+  padding: 6px 4px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.fiArrowSegmentBtnActive {
+  border-color: color-mix(in oklab, var(--foreground) 40%, transparent);
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  font-weight: 600;
+}
+
+.fiDiagramSymbolIcon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--fi-radius-sm);
+  background: var(--fi-field-bg);
+  border: 1px solid var(--fi-hairline);
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+.fiDiagramSymbolIcon > * {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.fiDiagramSymbolIcon img,
+.fiDiagramSymbolIcon canvas,
+.fiDiagramSymbolIcon svg {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.fiDiagramSymbolLabel {
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fiDiagramCarouselNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fiDiagramCarouselChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--background) 50%, transparent);
+  color: var(--fi-glass-fg);
+  cursor: pointer;
+}
+
+.fiDiagramCarouselChevron:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.fiDiagramCarouselDots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.fiDiagramCarouselDot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  cursor: pointer;
+}
+
+.fiDiagramCarouselDotActive {
+  width: 16px;
+  background: color-mix(in oklab, var(--foreground) 55%, transparent);
+}
+
+.fiDiagramFloatAbout {
+  border-top: 1px solid var(--fi-hairline);
+  padding-top: 8px;
+  min-height: 52px;
+}
+
+.fiDiagramFloatAboutTitle {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.fiDiagramFloatAboutBody {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  opacity: 0.78;
+}
+
+.fiDiagramTemplateCard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--background) 50%, transparent);
+  padding: 8px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--fi-glass-fg);
+}
+
+.fiDiagramTemplateCard:hover {
+  border-color: color-mix(in oklab, var(--foreground) 28%, transparent);
+}
+
+.fiDiagramTemplatePreview {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--background) 70%, transparent);
+}
+
+.fiDiagramTemplateMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fiDiagramTemplateName {
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fiDiagramTemplateFamily {
+  font-size: 10px;
+  opacity: 0.65;
+}
+
+.fiDiagramToolCluster {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fiDiagramToolCaret {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--background) 82%, transparent);
+  color: var(--fi-glass-fg);
+  cursor: pointer;
+  line-height: 0;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+
+.fiDiagramToolCaret:hover,
+.fiDiagramToolCaretActive {
+  background: color-mix(in oklab, var(--foreground) 14%, var(--background));
+}
+
+.fiDiagramStripWrap {
+  position: relative;
+  display: inline-flex;
+  overflow: visible;
+}
+
+.fiDiagramHStrip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  z-index: 1300;
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  padding: 8px;
+  max-width: min(520px, 70vw);
+  overflow-x: auto;
+  overflow-y: hidden;
+  pointer-events: auto;
+}
+
+.fiDiagramHStripItem {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 64px;
+  max-width: 88px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--background) 40%, transparent);
+  padding: 6px;
+  cursor: pointer;
+  color: var(--fi-glass-fg);
+  font-size: 10px;
+}
+
+.fiDiagramHStripItem span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.fiDiagramHStripItemActive,
+.fiDiagramHStripItem:hover {
+  border-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+
+.fiDiagramHStripGlyph,
+.fiDiagramHeadGlyph {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Dropdown list under Shape / Container / Arrow — spans the strip width */
+.fiDiagramToolPopup {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 1400;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: min(320px, 50vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+
+.fiDiagramToolPopup.isAlignEnd {
+  left: 0;
+  right: 0;
+}
+
+.fiDiagramToolPopup.isConnector {
+  width: auto;
+  min-width: 0;
+}
+
+.fiDiagramToolPopupTitle {
+  margin: 0 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--fi-glass-muted);
+}
+
+.fiDiagramToolPopupList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fiDiagramToolPopupItem {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: var(--fi-radius-sm);
+  background: transparent;
+  color: var(--fi-glass-fg);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--fi-fast) var(--fi-ease), border-color var(--fi-fast) var(--fi-ease);
+}
+
+.fiDiagramToolPopupItem:hover {
+  background: var(--fi-hover);
+}
+
+.fiDiagramToolPopupItemActive,
+.fiDiagramToolPopupItemActive:hover {
+  border-color: color-mix(in oklab, var(--mode-accent) 45%, var(--fi-hairline));
+  background: color-mix(in oklab, var(--mode-accent) 16%, var(--fi-field-bg));
+}
+
+.fiDiagramToolPopupGlyph {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: calc(var(--fi-radius-sm) * 0.85);
+  background: var(--fi-field-bg);
+  border: 1px solid var(--fi-hairline);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--fi-glass-fg);
+}
+
+.fiDiagramToolPopupGlyphWide {
+  width: 64px;
+  height: 28px;
+  padding: 0 4px;
+}
+
+.fiDiagramToolPopupLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fiDiagramPaletteTool {
+  flex: 1;
+  min-width: 0;
+}
+
+.fiDiagramPaletteStrip {
+  position: relative;
+  z-index: 20;
+  overflow: visible;
+}
+
+.fiDiagramPaletteTools {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  width: 100%;
+}
+
+.fiDiagramPaletteStrip .fiStackBtn {
+  width: 100%;
+}
+
+.fiDiagramHelp {
+  position: fixed;
+  top: 8px;
+  right: calc(var(--fi-panel-width) + 16px);
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--fi-space-3);
+}
+
+.fiDiagramHelpPanel {
+  width: min(260px, calc(100vw - 24px));
+  padding: 12px;
+}
+
+.fiDiagramHelpPanelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 900px) {
+  .fiDiagramHelp {
+    right: 8px;
+  }
+}
+
+.fiToolbarDivider {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 2px;
+  background: var(--fi-hairline);
+}
+
+.fiBottomBar {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  bottom: 8px;
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fi-space-3);
+  width: min(920px, calc(100vw - 24px));
+  height: var(--fi-bottom-bar-height);
+  padding: 0 10px;
+  border-radius: 999px;
+}
+
+.fiBottomBarLeft,
+.fiBottomBarCenter,
+.fiBottomBarRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fiBottomBarLeft {
+  flex: 1 1 auto;
+  overflow-x: auto;
+}
+
+.fiBottomBarCenter {
+  flex: 0 0 auto;
+}
+
+.fiBottomBarRight {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+}
+
+.fiPageTabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fiPageTab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fi-glass-muted);
+  font-size: var(--fi-font);
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--fi-radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fiPageTab:hover {
+  background: var(--fi-hover);
+  color: var(--fi-glass-fg);
+}
+
+.fiPageTabActive, .fiPageTabActive:hover {
+  background: var(--fi-active);
+  color: var(--primary-foreground);
+}
+
+.fiPageTabInput {
+  max-width: 200px;
+  min-width: 100px;
+  width: 100%;
+  height: 24px;
+  font-size: var(--fi-font);
+  border-radius: var(--fi-radius-sm);
+  border: 1px solid var(--fi-glass-border);
+  background: var(--fi-field-bg);
+  color: var(--fi-glass-fg);
+  padding: 0 6px;
+}
+
+.fiZoomLabel {
+  font-size: var(--fi-font);
+  font-variant-numeric: tabular-nums;
+  min-width: 40px;
+  text-align: center;
+  color: var(--fi-glass-muted);
+}
+
+.fiBottomBarDivider {
+  width: 1px;
+  height: 18px;
+  background: var(--fi-hairline);
+  margin: 0 4px;
+}
+
+.fiTabContainer {
+  display: flex;
+  border: 1px solid var(--fi-hairline);
+  border-radius: var(--fi-radius-sm);
+  text-align: center;
+  border-radius: var(--fi-radius-sm);
+  background: var(--fi-field-bg);
+  overflow: hidden;
+}
+
+.fiTabItem {
+  padding: 6px 8px;
+  border-right: 1px solid var(--fi-hairline);
+  color: var(--fi-glass-muted);
+  font-size: var(--fi-input-font);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--fi-fast) var(--fi-ease),
+    color var(--fi-fast) var(--fi-ease),
+    border-color var(--fi-fast) var(--fi-ease);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 4px;
+}
+
+.fiTabItem:last-child {
+  border-right: none;
+}
+
+.fiTabItem:hover {
+  background: var(--fi-hover);
+  color: var(--fi-glass-fg);
+}
+
+.fiModeTab {
+  gap: 6px;
+  white-space: nowrap;
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-synthesis: none;
+}
+
+.fiModeTab svg {
+  flex-shrink: 0;
+}
+
+.fiTabItemActive,
+.fiTabItemActive:hover {
+  background: var(--fi-active);
+  color: var(--primary-foreground);
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-synthesis: none;
+}
+
+/* Inspector / sidebar body */
+.fiRoot {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 0 12px;
+  font-size: var(--fi-font);
+  color: var(--fi-glass-fg);
+}
+
+.fiHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--fi-field-bg);
+}
+
+.fiTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: inherit;
+  border: none;
+  background: transparent;
+  width: 100%;
+  outline: none;
+}
+
+.fiSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-3);
+  padding: var(--fi-panel-pad);
+  border-bottom: 1px solid var(--fi-glass-border);
+}
+
+.fiDiagramInspector .fiSection {
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+.fiDiagramInspector .fiLabel,
+.fiDiagramInspector .fiSectionLabel {
+  padding-bottom: 2px;
+}
+
+.fiDiagramInspector .fiHeader {
+  padding: 8px 10px 4px;
+}
+
+.fiDiagramInspector .fiTitle {
+  font-size: 15px;
+}
+
+.fiLabel,
+.fiSectionLabel {
+  margin: 0;
+  font-size: var(--fi-font);
+  font-weight: 500;
+  color: var(--fi-glass-fg);
+  padding-bottom: 8px;
+}
+
+.fiRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fiRowGrow {
+  flex: 1;
+  min-width: 0;
+}
+
+.fiIconRow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.fiIconBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--fi-control);
+  height: var(--fi-control);
+  padding: 0;
+  border: none;
+  border-radius: var(--fi-radius-sm);
+  background: var(--fi-field-bg);
+  border: 1px solid var(--fi-hairline);
+  color: var(--fi-glass-fg);
+  cursor: pointer;
+  transition:
+    background-color var(--fi-fast) var(--fi-ease),
+    color var(--fi-fast) var(--fi-ease),
+    border-color var(--fi-fast) var(--fi-ease),
+    opacity var(--fi-fast) var(--fi-ease);
+}
+
+.fiIconBtn:hover {
+  background: var(--fi-hover);
+}
+
+.fiIconBtnActive, .fiIconBtnActive:hover {
+  background: var(--fi-active);
+  color: var(--primary-foreground);
+}
+
+.fiStackBtn {
+  appearance: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 6px;
+  border-radius: var(--fi-radius-sm);
+  border: 1px solid var(--fi-hairline);
+  background: var(--fi-field-bg);
+  color: var(--fi-glass-fg);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.fiStackBtn:hover {
+  background: var(--fi-hover);
+}
+
+.fiStackBtnActive,
+.fiStackBtnActive:hover,
+.fiStackBtn[aria-expanded='true'] {
+  background: color-mix(in oklab, var(--primary) 18%, var(--fi-field-bg));
+  border-color: color-mix(in oklab, var(--primary) 40%, var(--fi-hairline));
+  color: var(--foreground);
+}
+
+.fiStackBtnIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fiStackBtnLabel {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.fiSecondaryBtn {
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+  background-color: color-mix(in oklab, var(--primary) 18%, transparent);
+}
+
+.fiPrimaryBtn {
+  color: var(--primary-foreground);
+  background-color: color-mix(in oklab, var(--primary) 90%, transparent);
+  border: 1px solid var(--primary);
+}
+
+.fiBottomBarMode {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.fiBottomBarMode .fiTabContainer {
+  height: 28px;
+}
+
+.fiBottomBarMode .fiModeTab {
+  font-size: 11px;
+  padding-inline: 8px;
+  gap: 4px;
+}
+
+.fiBottomBarChrome {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.fiDiagramPaletteTools {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  width: 100%;
+}
+
+.fiDiagramLibraryList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fiDiagramLibraryRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--fi-radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--fi-glass-fg);
+}
+
+.fiDiagramLibraryRow:hover {
+  background: var(--fi-hover);
+}
+
+.fiDiagramLibraryRowActive {
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+  border-color: color-mix(in oklab, var(--primary) 28%, transparent);
+}
+
+.fiField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 28px;
+  flex: 1;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: var(--fi-radius-sm);
+  border: 1px solid var(--fi-hairline);
+  background: var(--fi-field-bg);
+}
+
+.fiField:focus-within {
+  border-color: var(--fi-hairline);
+  background: var(--fi-hover);
+  clicakable: false;
+}
+
+.fiFieldDisabled {
+  background: var(--fi-field-bg);
+  color: var(--fi-glass-muted);
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.fiFieldLabel {
+  flex-shrink: 0;
+  width: 12px;
+  font-size: var(--fi-input-font);
+  color: var(--fi-glass-muted);
+}
+
+.fiField input,
+.fiField select,
+.fiField textarea {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-size: var(--fi-input-font);
+}
+
+.fiBoundInput {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.fiBoundInput input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-size: var(--fi-input-font);
+}
+
+.fiBoundInputLinked input {
+  color: var(--fi-accent);
+  font-style: italic;
+}
+
+.fiTooltipContent {
+  pointer-events: none;
+}
+
+.fiTooltipShortcut {
+  opacity: 0.85;
+}
+
+.fiVarBtn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fi-glass-muted);
+  cursor: pointer;
+}
+
+.fiVarBtn:hover,
+.fiVarBtnActive {
+  color: var(--fi-accent);
+  background: color-mix(in srgb, var(--fi-accent) 12%, transparent);
+}
+
+.fiStyleList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.fiStyleCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--fi-hairline, #e5e7eb) 70%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--fi-hover, #f3f4f6) 35%, transparent);
+}
+
+.fiStyleCardHead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fiStyleCardHead .fiVarName {
+  flex: 1;
+  min-width: 0;
+}
+
+.fiStylePreview {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fi-glass-bg, #fff) 80%, transparent);
+  color: var(--fi-glass-fg, #111);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.fiStyleFields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fiStyleSwatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, #000 12%, transparent);
+  flex-shrink: 0;
+}
+
+.fiStyleSwatchLg {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+}
+
+.fiStyleLinkItemActive {
+  background: color-mix(in srgb, var(--fi-accent) 12%, transparent);
+}
+
+.fiVarsPanel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.fiVarsToolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fiVarsSearch {
+  flex: 1;
+}
+
+.fiVarsList {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fiVarName {
+  flex: 1.2;
+  min-width: 0;
+}
+
+.fiVarType {
+  flex: 0 0 auto;
+  max-width: 88px;
+}
+
+.fiVarValue {
+  flex: 1;
+  min-width: 0;
+}
+
+.fiInstanceColumn {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.fiCompCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--fi-hairline);
+  border-radius: var(--fi-radius-sm);
+}
+
+.fiCompPropLabel {
+  margin: 2px 0 0;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fi-glass-muted);
+}
+
+.fiCompAdd {
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  color: var(--fi-glass-muted);
+  font-size: var(--fi-font);
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.fiCompAdd:hover {
+  color: var(--fi-glass-fg);
+}
+
+.fiAssetRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px;
+  border: none;
+  border-radius: var(--fi-radius-sm);
+  background: transparent;
+  color: var(--fi-glass-fg);
+  text-align: left;
+  cursor: grab;
+}
+
+.fiAssetRow:hover {
+  background: color-mix(in srgb, var(--fi-glass-fg) 8%, transparent);
+}
+
+.fiAssetThumb {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fi-glass-fg) 6%, transparent);
+}
+
+.fiAssetThumbEmpty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fiAssetName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fi-font);
+}
+
+.fiComponentSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+
+.fiPropRow,
+.fiPropDraft {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fiPropRow {
+  justify-content: space-between;
+  font-size: var(--fi-font);
+}
+
+.fiPropRow select,
+.fiPropRow input[type='text'],
+.fiPropDraft input,
+.fiPropDraft select {
+  min-width: 0;
+  max-width: 140px;
+  border: 1px solid var(--fi-hairline);
+  border-radius: var(--fi-radius-sm);
+  background: transparent;
+  color: inherit;
+  font-size: var(--fi-font);
+  padding: 2px 4px;
+}
+
+.fiPropDraft {
+  flex-wrap: wrap;
+}
+
+.fiDiamondPlus {
+  position: relative;
+  display: inline-flex;
+}
+
+.fiResetDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #9747ff;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.fiComponentLabels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.fiComponentLabel {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateY(-100%);
+}
+
+.fiComponentLabelInteractive {
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+
+.fiComponentLabelInteractive:hover {
+  background: color-mix(in oklab, var(--fi-field-bg) 70%, transparent);
+}
+
+.fiComponentLabelEdit {
+  min-width: 48px;
+  max-width: 180px;
+  height: 16px;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid var(--fi-canvas-accent);
+  border-radius: 2px;
+  background: var(--background, #fff);
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  outline: none;
+}
+
+.fiComponentLabel-frame {
+  color: #8a8a8a;
+}
+
+.fiComponentLabel-main,
+.fiComponentLabel-instance,
+.fiComponentLabel-set {
+  color: #9747ff;
+}
+
+.fiLayoutSpacing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.fiGridLines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.fiGridLine {
+  position: absolute;
+  background: color-mix(in oklab, var(--fi-canvas-accent) 28%, transparent);
+  pointer-events: none;
+}
+
+.fiGridCell {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in oklab, var(--fi-canvas-accent) 42%, transparent);
+  background: color-mix(in oklab, var(--fi-canvas-accent) 6%, transparent);
+  pointer-events: none;
+}
+
+.fiGridCellEmpty:hover {
+  background: color-mix(in oklab, var(--fi-canvas-accent) 14%, transparent);
+}
+
+.fiGridCellSelected {
+  border: 2px solid var(--fi-canvas-accent);
+  background: color-mix(in oklab, var(--fi-canvas-accent) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fi-canvas-accent) 35%, transparent);
+}
+
+.fiGridGutterGroup {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fiGridGutterBand {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed color-mix(in oklab, var(--fi-canvas-accent) 70%, transparent);
+  background: color-mix(in oklab, var(--fi-canvas-accent) 16%, transparent);
+  pointer-events: none;
+}
+
+.fiGridGutterTick {
+  position: absolute;
+  background: var(--fi-canvas-accent);
+  pointer-events: none;
+  border-radius: 1px;
+}
+
+.fiLayoutMarkGroup {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fiLayoutTick {
+  position: absolute;
+  border-radius: 1px;
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+.fiLayoutBand {
+  position: absolute;
+  border: 1px dashed;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.fiLayoutBadge {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px color-mix(in oklab, black 25%, transparent);
+}
+
+.fiLayoutHit {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.fiLayoutEdit {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1.5px solid var(--fi-canvas-accent);
+  border-radius: 4px;
+  background: var(--background, #fff);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+  pointer-events: auto;
+  box-shadow: 0 4px 12px color-mix(in oklab, black 20%, transparent);
+}
+
+.fiPadGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.fiAlignGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 18px);
+  grid-template-rows: repeat(3, 18px);
+  gap: 4px;
+  width: fit-content;
+  padding: 6px;
+  border: 1px solid var(--fi-hairline);
+  border-radius: var(--fi-radius-sm);
+  background: var(--fi-field-bg);
+}
+
+.fiAlignDot {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+}
+
+.fiAlignDot::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--fi-glass-muted);
+  opacity: 0.45;
+}
+
+.fiAlignDot:hover::after {
+  opacity: 0.8;
+}
+
+.fiAlignDotActive::after {
+  background: var(--fi-canvas-accent);
+  opacity: 1;
+  inset: 4px;
+}
+
+.fiGridPreviewWrap {
+  position: relative;
+}
+
+.fiGridPreview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--fi-hairline);
+  border-radius: var(--fi-radius-sm);
+  background: var(--fi-field-bg);
+  color: inherit;
+  cursor: pointer;
+}
+
+.fiGridPreview:hover {
+  background: var(--fi-hover);
+}
+
+.fiGridPreviewTiles {
+  display: grid;
+  gap: 2px;
+  /* columns/rows set inline from actual layout.columns × layout.rows */
+}
+
+.fiGridPreviewTiles span {
+  background: var(--fi-glass-muted);
+  border-radius: 1px;
+  opacity: 0.55;
+  width: 100%;
+  height: 100%;
+  min-width: 4px;
+  min-height: 4px;
+}
+
+.fiGridPicker,
+.fiGridTracksMenu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--fi-hairline);
+  border-radius: var(--fi-radius-sm);
+  background: var(--fi-glass-bg, var(--background));
+  box-shadow: 0 8px 24px color-mix(in oklab, black 18%, transparent);
+  min-width: 180px;
+}
+
+.fiGridTracksMenu {
+  right: 0;
+  left: auto;
+  min-width: 220px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.fiGridPickerBoard {
+  display: grid;
+  grid-template-columns: repeat(8, 16px);
+  grid-template-rows: repeat(8, 16px);
+  gap: 2px;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.fiGridPickerCell {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--fi-hairline);
+  border-radius: 2px;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.fiGridPickerCellActive,
+.fiGridPickerCellActive:hover {
+  background: color-mix(in oklab, var(--fi-canvas-accent) 35%, transparent);
+  border-color: var(--fi-canvas-accent);
+}
+
+.fiCompFieldLabel {
+  width: auto;
+  margin-right: 4px;
+}
+
+.fiVarModalRoot {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, #000 35%, transparent);
+}
+
+.fiVarModal {
+  width: min(280px, calc(100vw - 32px));
+  max-height: min(360px, calc(100vh - 32px));
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 6px;
+}
+
+.fiVarModalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fiVarUsagesTitle {
+  margin: 0;
+  font-size: var(--fi-font);
+  font-weight: 600;
+}
+
+.fiVarUsagesList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fiVarUsageItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--fi-radius-sm);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font-size: var(--fi-font);
+}
+
+.fiVarUsageItem:hover {
+  background: var(--fi-hover);
+}
+
+.fiVarUsageProps {
+  color: var(--fi-glass-muted);
+  font-size: 11px;
+}
+
+.fiSelect {
+  height: 28px;
+  border: none;
+  border-radius: var(--fi-radius-sm);
+  border: 1px solid var(--fi-hairline);
+  padding: 0 6px;
+  background: var(--fi-field-bg);
+  color: inherit;
+  font-size: var(--fi-input-font);
+}
+
+.fiCheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fi-font);
+}
+
+.fiCheck input {
+  margin: 0;
+}
+
+.fiAddon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fiModeHint {
+  font-size: 10px;
+  color: var(--fi-glass-muted);
+}
+
+.fiLocked {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.fiInspectorBody :is(input, select, textarea, button):disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.fiInspector {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.fiInspectorBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.fiTextContent {
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  border: none;
+  border-radius: var(--fi-radius-sm);
+  padding: 8px;
+  background: var(--fi-field-bg);
+  color: inherit;
+  font-size: var(--fi-font);
+  font-family: inherit;
+  line-height: 1.35;
+}
+
+.fiAccordion {
+  border-bottom: 1px solid var(--fi-glass-border);
+}
+
+.fiCollapse {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--fi-space-2);
+  padding: 8px var(--fi-panel-pad);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: var(--fi-font);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--fi-fast) var(--fi-ease);
+}
+
+.fiCollapse:hover {
+  background: var(--fi-hover);
+}
+
+.fiCollapseStatic {
+  cursor: default;
+}
+
+.fiCollapseStatic:hover {
+  background: transparent;
+}
+
+.fiAccordionTitle {
+  min-width: 0;
+  flex: 1;
+}
+
+.fiAccordionEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fi-space-1);
+  flex-shrink: 0;
+}
+
+.fiAccordionEndActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fi-space-1);
+}
+
+.fiAccordionChevron {
+  transition: transform var(--fi-fast) var(--fi-ease);
+  opacity: 0.65;
+}
+
+.fiAccordionChevronOpen {
+  transform: rotate(180deg);
+}
+
+.fiCollapseBody {
+  padding: 0 var(--fi-panel-pad) var(--fi-panel-pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--fi-space-3);
+}
+
+.fiVarsCompactRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--fi-space-2);
+  align-items: center;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--fi-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--fi-fast) var(--fi-ease), border-color var(--fi-fast) var(--fi-ease);
+}
+
+.fiVarsCompactRow:hover {
+  background: var(--fi-hover);
+}
+
+.fiVarsCompactRowActive {
+  border-color: color-mix(in oklab, var(--mode-accent) 35%, var(--fi-hairline));
+  background: color-mix(in oklab, var(--mode-accent) 10%, transparent);
+}
+
+.fiVarsCompactMeta {
+  font-size: var(--fi-input-font);
+  color: var(--fi-glass-muted);
+  white-space: nowrap;
+}
+
+.fiDangerBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--fi-hairline);
+  border-radius: var(--fi-radius-sm);
+  background: transparent;
+  color: var(--fi-danger);
+  font-size: var(--fi-font);
+  cursor: pointer;
+}
+
+.fiDangerBtn:hover {
+  background: color-mix(in oklch, var(--fi-danger) 12%, transparent);
+}
+
+/* Floating menus (context, port, floating toolbars) */
+.fiMenu {
+  position: fixed;
+  z-index: 1500;
+  min-width: 220px;
+  max-height: min(70vh, 520px);
+  overflow: auto;
+  padding: 6px;
+  font-size: 0.8125rem;
+}
+
+.fiMenuInline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px;
+  transform: translate(-50%, -100%);
+  z-index: 2000;
+}
+
+.fiMenuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 7px 8px;
+  border: none;
+  border-radius: var(--fi-radius-sm);
+  background: transparent;
+  color: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fiMenuItem:hover:not(:disabled) {
+  background: var(--fi-hover);
+}
+
+.fiMenuItem:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.fiMenuItem.destructive {
+  color: var(--fi-danger);
+}
+
+.fiMenuItem span:nth-child(2) {
+  flex: 1;
+}
+
+.fiMenuShortcut {
+  margin-left: auto;
+  font-size: 0.6875rem;
+  color: var(--fi-glass-muted);
+}
+
+.fiMenuItem.destructive .fiMenuShortcut {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.fiMenuSeparator {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--fi-hairline);
+}
+
+.fiMenuDivider {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px;
+  background: var(--fi-hairline);
+}
+
+.fiMenuField {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  font-size: 0.6875rem;
+  color: var(--fi-glass-muted);
+}
+
+.fiMenuFieldValue {
+  min-width: 1.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--fi-glass-fg);
+  font-size: 0.75rem;
+}
+
+.fiMenuColor {
+  width: 22px;
+  height: 22px;
+  padding: 1px;
+  border: 1px solid var(--fi-hairline);
+  border-radius: var(--fi-radius-sm);
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Port picker */
+.fiPortMenu {
+  position: fixed;
+  z-index: 1100;
+  width: 260px;
+  max-height: min(420px, 70vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.fiPortMenuSection {
+  margin-bottom: 10px;
+}
+
+.fiPortMenuSection:last-child {
+  margin-bottom: 0;
+}
+
+.fiPortMenuSectionTitle {
+  margin: 0 0 6px;
+  padding: 0 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fi-glass-muted);
+}
+
+.fiPortMenuGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.fiPortMenuItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--fi-radius) * 0.45);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.fiPortMenuItem:hover {
+  background: var(--fi-hover);
+  border-color: var(--fi-hairline);
+}
+
+.fiPortMenuItemIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 36px;
+}
+
+.fiPortMenuItemLabel {
+  font-size: 0.5625rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--fi-glass-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  width: 100%;
+}
+
+.fiPortMenuItem:hover .fiPortMenuItemLabel {
+  color: inherit;
+}
+
+/* Draw selection card — Excalidraw-style properties, draw mode only */
+.fiDrawCard {
+  position: fixed;
+  top: 72px;
+  right: 12px;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 168px;
+  max-height: calc(100vh - var(--fi-bottom-bar-height) - 96px);
+  overflow: auto;
+  padding: 6px 7px;
+  transition: transform 0.18s ease, width 0.18s ease, padding 0.18s ease;
+}
+
+.fiDrawCard.isTucked {
+  width: auto;
+  min-width: 0;
+  padding: 4px;
+  transform: translateX(calc(100% - 36px));
+  right: 0;
+}
+
+.fiDrawCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.fiDrawCardTitle {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fi-glass-muted);
+}
+
+.fiDrawLabel {
+  margin: 0 0 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.fiSwatches,
+.fiIconRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fiSwatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 5px;
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+
+.fiSwatch.isActive,
+.fiDrawIcon.isActive {
+  border-color: var(--mode-accent);
+  box-shadow: 0 0 0 1px var(--mode-accent);
+}
+
+.fiSwatch.isEmpty,
+.fiSwatchCustom {
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #d0d0d0 25%, transparent 25%),
+    linear-gradient(-45deg, #d0d0d0 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #d0d0d0 75%),
+    linear-gradient(-45deg, transparent 75%, #d0d0d0 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+}
+
+.fiSwatchCustom {
+  position: relative;
+  overflow: hidden;
+}
+
+.fiSwatchCustom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.fiDrawIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: var(--muted);
+  color: inherit;
+  cursor: pointer;
+}
+
+.fiDrawIcon:hover {
+  background: var(--accent);
+}
+
+.fiDrawSliderRow,
+.fiOpacityRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fiDrawSliderRow input[type='range'],
+.fiOpacityRow input[type='range'] {
+  flex: 1;
+  accent-color: var(--mode-accent);
+  min-width: 0;
+}
+
+.fiOpacityRow {
+  font-size: 0.6875rem;
+  color: var(--muted-foreground);
+}
+
+.fiDrawNum {
+  width: 52px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: inherit;
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.fiToaster {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+
+.fiToaster.isDisabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.fiToasterSlot {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--muted);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+  cursor: grab;
+  overflow: hidden;
+}
+
+.fiToasterKnob {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 6px;
+  background: linear-gradient(#fff, #e4e4e8);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), inset 0 1px 0 #fff;
+  pointer-events: none;
+}
+
+.dark .fiToasterKnob {
+  background: linear-gradient(#4a4a52, #2e2e34);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.fiToasterMark {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.5625rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: var(--muted-foreground);
+  pointer-events: none;
+  user-select: none;
+}
+
+.fiToasterMark.isActive {
+  color: var(--mode-accent);
+}
+
+/* Color / effects fields inside glass panels */
+.colorField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.colorFieldHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.colorFieldModes,
+.colorFieldDirections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.colorFieldMode {
+  border: 1px solid var(--fi-hairline);
+  background: transparent;
+  color: var(--fi-glass-muted);
+  font-size: 0.5625rem;
+  padding: 2px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.colorFieldMode.isActive,
+.colorFieldMode:hover:not(:disabled) {
+  background: var(--fi-hover);
+  color: var(--fi-glass-fg);
+}
+
+.colorFieldRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.colorFieldSwatch {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--fi-hairline);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.colorFieldTriple {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+}
+
+.colorFieldGradient {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.colorFieldCheck {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--fi-glass-fg);
+}
+
+.effectsPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Layers list (lives inside fiGlass panels) */
+.layerContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  flex: 1;
+  padding: 12px;
+}
+
+.layerContainer > h3 {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fi-glass-muted);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.layerSearch {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.layerList {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  padding: 4px 0 10px;
+}
+
+.layerItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px 8px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--fi-radius-sm);
+  background: transparent;
+  color: var(--fi-glass-fg);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  user-select: none;
+}
+
+.layerItem[draggable='true'] {
+  cursor: grab;
+}
+
+.layerItem[draggable='true']:active {
+  cursor: grabbing;
+}
+
+.layerItem:hover,
+.layerItem.selected {
+  background: var(--fi-hover);
+  color: var(--fi-glass-fg);
+}
+
+.layerItem.selected {
+  border-color: var(--fi-hairline);
+}
+
+.layerItem.dragging {
+  opacity: 0.45;
+}
+
+.layerItem.dropInto {
+  background: rgba(13, 153, 255, 0.16);
+  box-shadow: inset 0 0 0 1px var(--fi-canvas-accent);
+}
+
+.layerTreeGuides {
+  display: flex;
+  flex-shrink: 0;
+  align-self: stretch;
+  margin-left: 2px;
+}
+
+.layerTreeGuide {
+  position: relative;
+  width: 14px;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+.layerTreeGuideContinues::before,
+.layerTreeGuideBranch::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  background: color-mix(in oklch, var(--fi-glass-muted) 55%, transparent);
+  transform: translateX(-50%);
+}
+
+.layerTreeGuideContinues::before {
+  top: 0;
+  bottom: 0;
+}
+
+.layerTreeGuideBranch:not(.layerTreeGuideContinues)::before {
+  top: 0;
+  height: 50%;
+}
+
+.layerTreeGuideBranch::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50%;
+  height: 1px;
+  background: color-mix(in oklch, var(--fi-glass-muted) 55%, transparent);
+}
+
+.layerChevron,
+.layerChevronSpacer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--fi-glass-muted);
+  cursor: pointer;
+}
+
+.layerChevronSpacer {
+  pointer-events: none;
+}
+
+.layerDropIndicator {
+  height: 2px;
+  margin: 1px 4px;
+  border-radius: 2px;
+  background: var(--primary);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--primary) 35%, transparent);
+}
+
+.layerType {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--fi-field-bg);
+  color: var(--fi-glass-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.layerIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 22px;
+  border-radius: var(--fi-radius-sm);
+  border: 1px solid var(--fi-hairline);
+  background: var(--fi-field-bg);
+  color: var(--fi-glass-fg);
+}
+
+.layerIconSvg {
+  width: 18px;
+  height: 14px;
+  display: block;
+}
+
+.layerName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+
+.layerNameEdit {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  padding: 0 6px;
+  border: 1px solid var(--fi-canvas-accent);
+  border-radius: 4px;
+  background: var(--background, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  outline: none;
+}
+
+.layerMetaIcon {
+  flex-shrink: 0;
+  color: var(--fi-glass-muted);
+}
+
+.fiMinimap {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  cursor: pointer;
+  z-index: 30;
+  border-radius: 8px;
+}
+
+/* Design: clear left panel + right inspector — sit bottom-left of the stage. */
+.fiMinimap--design {
+  left: calc(var(--fi-panel-width) + 16px);
+  right: auto;
+  bottom: calc(var(--fi-toolbar-offset) + 8px);
+}
+
+/* Draw: no side panels — bottom-right above chrome. */
+.fiMinimap--draw {
+  right: 16px;
+  left: auto;
+  bottom: calc(var(--fi-toolbar-offset) + 8px);
+}
+
+/* Diagram: clear left palette — bottom-right. */
+.fiMinimap--diagram {
+  right: 16px;
+  left: auto;
+  bottom: calc(var(--fi-toolbar-offset) + 8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fi-fast: 0ms;
+    --fi-med: 0ms;
+    --fi-slow: 0ms;
+  }
+}

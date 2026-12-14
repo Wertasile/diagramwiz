@@ -1,8 +1,22 @@
-import { Canvas, Point } from 'fabric'
+import { Canvas, Point, type TMat2D } from 'fabric'
 import { getWorkedAreaBounds } from './export-utils'
+import { getPlaygroundSettings } from './playground-settings'
 
 const MIN_ZOOM = 0.1
 const MAX_ZOOM = 20
+const handTool = new WeakSet<Canvas>()
+
+/** Left-drag pans while the draw hand tool is on. Middle-drag always pans. */
+export function setHandTool(canvas: Canvas, active: boolean) {
+  if (active) handTool.add(canvas)
+  else handTool.delete(canvas)
+  if (canvas.isDrawingMode) return
+  canvas.selection = !active
+  canvas.skipTargetFind = active
+  canvas.defaultCursor = active ? 'grab' : 'default'
+  canvas.hoverCursor = active ? 'grab' : 'move'
+  canvas.requestRenderAll()
+}
 
 export type ViewportCleanup = () => void
 
@@ -16,10 +30,12 @@ export function resizeCanvasToStage(canvas: Canvas, stage: HTMLElement) {
 }
 
 /**
- * Wheel zoom (toward cursor) + Space/middle-mouse pan.
+ * Wheel pans by default; Ctrl+wheel zooms (when zoomRequiresCtrl is on).
+ * Space, hand tool, or middle-button drag the canvas when enabled in settings.
  * Returns a cleanup function that removes listeners.
  */
 export function setupPanZoom(canvas: Canvas): ViewportCleanup {
+  canvas.fireMiddleClick = true
   let spacePressed = false
   let isPanning = false
   let lastPos = { x: 0, y: 0 }
@@ -27,6 +43,7 @@ export function setupPanZoom(canvas: Canvas): ViewportCleanup {
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.code !== 'Space' || e.repeat) return
+    if (!getPlaygroundSettings().spacebarPan) return
     // Don't steal Space from text editing
     const tag = (e.target as HTMLElement)?.tagName
     if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement)?.isContentEditable) {
@@ -57,16 +74,32 @@ export function setupPanZoom(canvas: Canvas): ViewportCleanup {
     e.preventDefault()
     e.stopPropagation()
 
-    const delta = e.deltaY
-    let zoom = canvas.getZoom() * (delta > 0 ? 0.9 : 1.1)
-    zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
-    canvas.zoomToPoint(new Point(e.offsetX, e.offsetY), zoom)
+    const requireCtrl = getPlaygroundSettings().zoomRequiresCtrl
+    const zoomNow = requireCtrl ? e.ctrlKey : true
+    if (zoomNow) {
+      const delta = e.deltaY
+      let zoom = canvas.getZoom() * (delta > 0 ? 0.9 : 1.1)
+      zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
+      canvas.zoomToPoint(new Point(e.offsetX, e.offsetY), zoom)
+      return
+    }
+
+    const current = canvas.viewportTransform
+    if (!current) return
+    const next = [...current] as TMat2D
+    next[4] -= e.deltaX
+    next[5] -= e.deltaY
+    canvas.setViewportTransform(next)
+    canvas.requestRenderAll()
   }
 
   const onMouseDown = (opt: { e: Event }) => {
     const e = opt.e as MouseEvent
-    const middleClick = e.button === 1
-    if (!spacePressed && !middleClick) return
+    const settings = getPlaygroundSettings()
+    const middleClick = e.button === 1 && settings.middleClickPan
+    const spaceDrag = spacePressed && settings.spacebarPan
+    const handDrag = handTool.has(canvas) && e.button === 0
+    if (!spaceDrag && !middleClick && !handDrag) return
 
     isPanning = true
     selectionBeforePan = canvas.selection
@@ -89,9 +122,10 @@ export function setupPanZoom(canvas: Canvas): ViewportCleanup {
   const onMouseUp = () => {
     if (!isPanning) return
     isPanning = false
-    canvas.selection = selectionBeforePan
-    canvas.defaultCursor = spacePressed ? 'grab' : 'default'
-    canvas.hoverCursor = spacePressed ? 'grab' : 'move'
+    const hand = handTool.has(canvas)
+    canvas.selection = hand ? false : selectionBeforePan
+    canvas.defaultCursor = spacePressed || hand ? 'grab' : 'default'
+    canvas.hoverCursor = spacePressed || hand ? 'grab' : 'move'
   }
 
   // Prevent browser middle-click autoscroll / Space scroll
@@ -134,10 +168,47 @@ export function getVisibleWorldRect(canvas: Canvas) {
   }
 }
 
-/** Reset pan/zoom to identity (100%). */
+/** Figma-like default: zoomed out so the artboard reads as a sheet, not 1:1. */
+export const DEFAULT_VIEWPORT_ZOOM = 0.75
+
+/**
+ * Multiply create-time world sizes so objects read at a normal on-screen size
+ * when the viewport is at {@link DEFAULT_VIEWPORT_ZOOM} (0.75 → ~1.33×).
+ */
+export const VIEWPORT_SIZE_SCALE = 1 / DEFAULT_VIEWPORT_ZOOM
+
+/** Reset pan/zoom to the app default (75%), not 100%. */
 export function resetViewport(canvas: Canvas) {
-  canvas.setViewportTransform([1, 0, 0, 1, 0, 0])
+  applyDefaultViewport(canvas, DEFAULT_VIEWPORT_ZOOM)
+}
+
+/** Apply the app's default zoomed-out viewport. */
+export function applyDefaultViewport(canvas: Canvas, zoom = DEFAULT_VIEWPORT_ZOOM) {
+  const z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
+  canvas.setViewportTransform([z, 0, 0, z, 0, 0])
   canvas.requestRenderAll()
+  return z
+}
+
+export function getZoomPercent(canvas: Canvas) {
+  return Math.round((canvas.getZoom() || 1) * 100)
+}
+
+/** Zoom toward viewport center by a multiplicative factor. */
+export function zoomByFactor(canvas: Canvas, factor: number) {
+  const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, (canvas.getZoom() || 1) * factor))
+  const center = new Point(canvas.getWidth() / 2, canvas.getHeight() / 2)
+  canvas.zoomToPoint(center, zoom)
+  canvas.requestRenderAll()
+  return zoom
+}
+
+export function zoomIn(canvas: Canvas) {
+  return zoomByFactor(canvas, 1.15)
+}
+
+export function zoomOut(canvas: Canvas) {
+  return zoomByFactor(canvas, 1 / 1.15)
 }
 
 /** Fit worked content in the viewport with a little margin. */

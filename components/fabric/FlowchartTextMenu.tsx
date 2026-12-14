@@ -8,7 +8,7 @@ import {
   type FlowchartNode,
 } from '@/components/fabric-helper/flowchart-node'
 import { Button } from '@/components/ui/button'
-import styles from './flowchart-text-menu.module.css'
+import { ColorSwatch } from '@/components/colorPicker'
 
 type FlowchartTextMenuProps = {
   canvas: Canvas
@@ -83,7 +83,7 @@ function FlowchartTextMenu({ canvas, group, textbox, visible }: FlowchartTextMen
 
   return (
     <div
-      className={styles.menu}
+      className="fiGlass fiMenu fiMenuInline"
       style={{
         left: position.left,
         top: position.top,
@@ -92,7 +92,7 @@ function FlowchartTextMenu({ canvas, group, textbox, visible }: FlowchartTextMen
         e.preventDefault()
       }}
     >
-      <div className={styles.field}>
+      <div className="fiMenuField">
         <span>Size</span>
         <Button
           type="button"
@@ -103,7 +103,7 @@ function FlowchartTextMenu({ canvas, group, textbox, visible }: FlowchartTextMen
         >
           −
         </Button>
-        <span className={styles.sizeValue}>{Math.round(style.fontSize)}</span>
+        <span className="fiMenuFieldValue">{Math.round(style.fontSize)}</span>
         <Button
           type="button"
           variant="ghost"
@@ -115,17 +115,12 @@ function FlowchartTextMenu({ canvas, group, textbox, visible }: FlowchartTextMen
         </Button>
       </div>
 
-      <label className={styles.field}>
+      <div className="fiMenuField">
         <span>Color</span>
-        <input
-          type="color"
-          className={styles.colorInput}
-          value={style.fill}
-          onChange={(e) => apply({ fill: e.target.value })}
-        />
-      </label>
+        <ColorSwatch value={style.fill} onChange={(paint) => apply({ fill: paint })} />
+      </div>
 
-      <div className={styles.divider} />
+      <div className="fiMenuDivider" />
 
       <Button
         type="button"
@@ -147,7 +142,7 @@ function FlowchartTextMenu({ canvas, group, textbox, visible }: FlowchartTextMen
         <Italic />
       </Button>
 
-      <div className={styles.divider} />
+      <div className="fiMenuDivider" />
 
       <Button
         type="button"

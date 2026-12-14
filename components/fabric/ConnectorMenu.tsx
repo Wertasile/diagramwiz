@@ -2,14 +2,16 @@
 
 import React, { useEffect, useState } from 'react'
 import { Canvas, Point } from 'fabric'
-import { Minus, MoveRight, MoveLeft, ArrowLeftRight, Ban, Spline, CornerDownRight, Slash } from 'lucide-react'
+import { Minus, MoveRight, ArrowLeftRight, Ban, Spline, CornerDownRight, Slash } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   type ElbowConnector,
   type HeadKind,
   type RouteType,
 } from '@/components/fabric-helper/connectors/elbow-connector'
-import styles from './flowchart-text-menu.module.css'
+import { ensureAndEditConnectorLabel, findConnectorLabel } from '@/components/fabric-helper/connectors/connector-label'
+import { Type } from 'lucide-react'
+import { ColorSwatch } from '@/components/colorPicker'
 
 type Props = { canvas: Canvas; connector: ElbowConnector }
 type Panel = 'dash' | 'head' | 'route' | 'dir' | null
@@ -22,11 +24,22 @@ const DASHES: { id: string; label: string; value: number[] | null }[] = [
 
 const HEADS: { id: HeadKind; glyph: string; label: string }[] = [
   { id: 'none', glyph: '—', label: 'No head' },
-  { id: 'arrow', glyph: '←', label: 'Arrow' },
-  { id: 'triangle', glyph: '◀', label: 'Filled triangle' },
-  { id: 'triangleOpen', glyph: '◁', label: 'Open triangle' },
+  { id: 'open', glyph: '←', label: 'Open arrow' },
+  { id: 'filled', glyph: '◀', label: 'Filled arrow' },
+  { id: 'hollow_triangle', glyph: '◁', label: 'Hollow triangle' },
+  { id: 'hollow_diamond', glyph: '◇', label: 'Hollow diamond' },
+  { id: 'filled_diamond', glyph: '◆', label: 'Filled diamond' },
   { id: 'circle', glyph: '○', label: 'Circle' },
-  { id: 'diamond', glyph: '◇', label: 'Diamond' },
+  { id: 'circle_plus', glyph: '⊕', label: 'Circle plus' },
+  { id: 'dot', glyph: '●', label: 'Dot' },
+  { id: 'cross', glyph: '✕', label: 'Cross' },
+  { id: 'crow_one', glyph: '|', label: "Crow's foot one" },
+  { id: 'crow_many', glyph: ' crow', label: "Crow's foot many" },
+  { id: 'crow_zero', glyph: 'o', label: "Crow's foot zero" },
+  { id: 'cf_one', glyph: '||', label: 'Exactly one' },
+  { id: 'cf_zero_one', glyph: 'o|', label: 'Zero or one' },
+  { id: 'cf_one_many', glyph: '|<', label: 'One or many' },
+  { id: 'cf_zero_many', glyph: 'o<', label: 'Zero or many' },
 ]
 
 const ROUTES: { id: RouteType; label: string; Icon: typeof Spline }[] = [
@@ -43,10 +56,7 @@ const popoverStyle: React.CSSProperties = {
   display: 'flex',
   gap: 4,
   padding: 4,
-  border: '1px solid var(--border)',
   borderRadius: 10,
-  background: 'var(--popover)',
-  boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
 }
 
 function ConnectorMenu({ canvas, connector }: Props) {
@@ -108,20 +118,18 @@ function ConnectorMenu({ canvas, connector }: Props) {
 
   return (
     <div
-      className={styles.menu}
+      className="fiGlass fiMenu fiMenuInline"
       style={{ left: position.left, top: position.top }}
       onMouseDown={(e) => e.preventDefault()}
     >
-      <label className={styles.field} title="Colour">
-        <input
-          type="color"
-          className={styles.colorInput}
+      <div className="fiMenuField" title="Colour">
+        <ColorSwatch
           value={stroke}
-          onChange={(e) => commit(() => connector.set('stroke', e.target.value))}
+          onChange={(paint) => commit(() => connector.set('stroke', paint))}
         />
-      </label>
+      </div>
 
-      <label className={styles.field} title="Weight">
+      <label className="fiMenuField" title="Weight">
         <input
           type="number"
           min={1}
@@ -134,14 +142,14 @@ function ConnectorMenu({ canvas, connector }: Props) {
         />
       </label>
 
-      <div className={styles.divider} />
+      <div className="fiMenuDivider" />
 
       <div style={{ position: 'relative' }}>
         <Button type="button" variant={panel === 'dash' ? 'secondary' : 'ghost'} size="icon-xs" title="Line style" onClick={() => toggle('dash')}>
           <Minus />
         </Button>
         {panel === 'dash' && (
-          <div style={popoverStyle}>
+          <div className="fiGlass" style={popoverStyle}>
             {DASHES.map((d) => (
               <Button
                 key={d.id}
@@ -158,19 +166,19 @@ function ConnectorMenu({ canvas, connector }: Props) {
       </div>
 
       <div style={{ position: 'relative' }}>
-        <Button type="button" variant={panel === 'head' ? 'secondary' : 'ghost'} size="icon-xs" title="Start head" onClick={() => toggle('head')}>
-          <MoveLeft />
+        <Button type="button" variant={panel === 'head' ? 'secondary' : 'ghost'} size="icon-xs" title="End head" onClick={() => toggle('head')}>
+          <MoveRight />
         </Button>
         {panel === 'head' && (
-          <div style={popoverStyle}>
+          <div className="fiGlass" style={{ ...popoverStyle, flexWrap: 'wrap', width: 220 }}>
             {HEADS.map((h) => (
               <Button
                 key={h.id}
                 type="button"
-                variant={connector.startHead === h.id ? 'secondary' : 'ghost'}
+                variant={connector.endHead === h.id ? 'secondary' : 'ghost'}
                 size="icon-xs"
                 title={h.label}
-                onClick={() => commit(() => (connector.startHead = h.id))}
+                onClick={() => commit(() => (connector.endHead = h.id))}
               >
                 {h.glyph}
               </Button>
@@ -184,7 +192,7 @@ function ConnectorMenu({ canvas, connector }: Props) {
           {React.createElement((ROUTES.find((r) => r.id === connector.routeType) ?? ROUTES[0]).Icon)}
         </Button>
         {panel === 'route' && (
-          <div style={popoverStyle}>
+          <div className="fiGlass" style={popoverStyle}>
             {ROUTES.map(({ id, label, Icon }) => (
               <Button
                 key={id}
@@ -206,7 +214,7 @@ function ConnectorMenu({ canvas, connector }: Props) {
           {dir === 'double' ? <ArrowLeftRight /> : dir === 'single' ? <MoveRight /> : <Ban />}
         </Button>
         {panel === 'dir' && (
-          <div style={popoverStyle}>
+          <div className="fiGlass" style={popoverStyle}>
             <Button type="button" variant={dir === 'single' ? 'secondary' : 'ghost'} size="icon-xs" title="Single arrow" onClick={() => setDirection('single')}>
               <MoveRight />
             </Button>
@@ -219,6 +227,21 @@ function ConnectorMenu({ canvas, connector }: Props) {
           </div>
         )}
       </div>
+
+      <div className="fiMenuDivider" />
+
+      <Button
+        type="button"
+        variant={findConnectorLabel(canvas, connector) ? 'secondary' : 'ghost'}
+        size="icon-xs"
+        title="Add / edit mid-line label"
+        onClick={() => {
+          ensureAndEditConnectorLabel(canvas, connector)
+          setTick((n) => n + 1)
+        }}
+      >
+        <Type />
+      </Button>
     </div>
   )
 }
